@@ -6,8 +6,9 @@
 | level_select.gd | Campaign selection and progress presentation |
 | hud.gd | Combat info, markers, banners, hurt/combo feedback |
 | crosshair.gd | Crosshair/spread |
-| touch_controls.gd | Touch movement, look, fire and buttons |
+| touch_controls.gd | Touch movement, look, fire and buttons; player-placed positions and an editing mode |
 | settings_panel.gd | Adjustable settings |
+| touch_layout_editor.gd | Settings > CONTROL LAYOUT: drag touch controls, saved to Tuning.touch_layout |
 | armory.gd | Persistent purchases, loadout, active build and separate practice preview |
 | skill_tree.gd | 405-node icon canvas, pan/zoom, picking, hover and keyboard navigation |
 

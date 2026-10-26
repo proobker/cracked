@@ -11,8 +11,9 @@ const STICK_GRAB := 2.0
 ## Home of the stick, from the bottom-left corner.
 const STICK_HOME := Vector2(180, -170)
 
-## Button centers are offsets from the bottom-right corner, except "pause",
-## which is offset from the top center.
+## Default button centers are offsets from the bottom-right corner, except
+## "pause", which is offset from the top center. Tuning.touch_layout
+## overrides any of them, and the stick ("stick"), with a spot the player chose.
 var _buttons: Array[Dictionary] = [
 	{"action": &"grenade", "label": "G", "offset": Vector2(-410, -180), "r": 36.0},
 	{"action": &"fire", "label": "FIRE", "offset": Vector2(-170, -200), "r": 72.0},
@@ -27,18 +28,22 @@ var _buttons: Array[Dictionary] = [
 
 ## Optional: lets buttons show when they are unavailable.
 var player: Player
+## Layout editing (TouchLayoutEditor): a drag moves a control instead of
+## pressing it, the mouse works too, and nothing reaches PlayerInput.
+var editing := false
 
 var _stick_finger := -1
 var _stick_origin := Vector2.ZERO
 var _stick_knob := Vector2.ZERO
 var _look_finger := -1
 var _button_fingers := {} # finger index -> action
+var _dragging: StringName = &"" # the control being moved while editing
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	visible = DisplayServer.is_touchscreen_available()
+	visible = editing or DisplayServer.is_touchscreen_available()
 
 
 func _process(_delta: float) -> void:
@@ -71,6 +76,9 @@ func reset() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not visible:
+		return
+	if editing:
+		_edit_input(event)
 		return
 	var touch := event as InputEventScreenTouch
 	if touch:
@@ -127,7 +135,58 @@ func _move_stick(pos: Vector2) -> void:
 
 
 func _stick_home() -> Vector2:
+	if Tuning.touch_layout.has(&"stick"):
+		return Tuning.touch_layout[&"stick"] * size
 	return Vector2(0.0, size.y) + STICK_HOME * Tuning.touch_scale
+
+
+## Picks up the control under a finger (or the mouse, off a touchscreen),
+## follows it, and drops it where it is let go.
+func _edit_input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	var drag := event as InputEventScreenDrag
+	if not DisplayServer.is_touchscreen_available():
+		var click := event as InputEventMouseButton
+		if click and click.button_index == MOUSE_BUTTON_LEFT:
+			_edit_press(click.pressed, click.position)
+		var motion := event as InputEventMouseMotion
+		if motion and _dragging != &"":
+			_move_control(_dragging, motion.position)
+	if touch and touch.index == 0:
+		_edit_press(touch.pressed, touch.position)
+	elif drag and drag.index == 0 and _dragging != &"":
+		_move_control(_dragging, drag.position)
+
+
+func _edit_press(pressed: bool, pos: Vector2) -> void:
+	if not pressed:
+		_dragging = &""
+		queue_redraw()
+		return
+	_dragging = _control_at(pos)
+	if _dragging != &"":
+		get_viewport().set_input_as_handled()
+		_move_control(_dragging, pos)
+
+
+func _control_at(pos: Vector2) -> StringName:
+	for b in _buttons:
+		if pos.distance_to(_center(b)) <= float(b["r"]) * Tuning.touch_scale:
+			return b["action"]
+	if pos.distance_to(_stick_home()) <= STICK_RADIUS * Tuning.touch_scale:
+		return &"stick"
+	return &""
+
+
+## Moves a control's center to pos, kept fully on screen.
+func _move_control(key: StringName, pos: Vector2) -> void:
+	var r := STICK_RADIUS * Tuning.touch_scale
+	for b in _buttons:
+		if b["action"] == key:
+			r = float(b["r"]) * Tuning.touch_scale
+	var at := pos.clamp(Vector2(r, r), (size - Vector2(r, r)).max(Vector2(r, r)))
+	Tuning.touch_layout[key] = at / size
+	queue_redraw()
 
 
 func _on_up(finger: int) -> void:
@@ -157,6 +216,8 @@ func _ready_fraction(action: StringName) -> float:
 
 
 func _center(b: Dictionary) -> Vector2:
+	if Tuning.touch_layout.has(b["action"]):
+		return Tuning.touch_layout[b["action"]] * size
 	var offset: Vector2 = b["offset"] * Tuning.touch_scale
 	if b.get("top", false):
 		return Vector2(size.x / 2.0, 0.0) + offset
@@ -164,12 +225,12 @@ func _center(b: Dictionary) -> Vector2:
 
 
 func _draw() -> void:
-	var alpha: float = Tuning.touch_opacity
+	var alpha: float = maxf(Tuning.touch_opacity, 0.6) if editing else Tuning.touch_opacity
 	var font := ThemeDB.fallback_font
 	for b in _buttons:
 		var c := _center(b)
 		var r: float = float(b["r"]) * Tuning.touch_scale
-		var held: bool = _button_fingers.values().has(b["action"])
+		var held: bool = _button_fingers.values().has(b["action"]) or _dragging == b["action"]
 		var ready := _ready_fraction(b["action"])
 		var ring := Color(0.3, 0.95, 1.0, alpha * (1.0 if ready >= 1.0 else 0.35))
 		draw_circle(c, r, Color(1, 1, 1, alpha * (0.5 if held else 0.18)))
@@ -186,6 +247,15 @@ func _draw() -> void:
 	var radius := STICK_RADIUS * Tuning.touch_scale
 	var home := _stick_home()
 	var held := _stick_finger != -1
+	if editing:
+		# Brighter than in play, so every control is easy to find and grab.
+		alpha = maxf(alpha, 0.6)
+		var moving := _dragging == &"stick"
+		draw_circle(home, radius, Color(1, 1, 1, alpha * (0.3 if moving else 0.14)))
+		draw_arc(home, radius, 0.0, TAU, 48, Color(1, 1, 1, alpha), 3.0)
+		var text_size := font.get_string_size("MOVE", HORIZONTAL_ALIGNMENT_CENTER, -1, 18)
+		draw_string(font, home + Vector2(-text_size.x / 2.0, 6.0), "MOVE", HORIZONTAL_ALIGNMENT_CENTER, -1, 18, Color(1, 1, 1, alpha * 1.6))
+		return
 	draw_circle(home, radius, Color(1, 1, 1, alpha * (0.14 if held else 0.08)))
 	draw_arc(home, radius, 0.0, TAU, 48, Color(1, 1, 1, alpha * (1.0 if held else 0.5)), 3.0 if held else 2.0)
 	if held:

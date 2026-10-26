@@ -72,6 +72,10 @@ var walk_in_delay := 0.6
 # Touch controls (§9)
 var touch_opacity := 0.45
 var touch_scale := 1.0
+## Where the player moved each touch control (Settings > CONTROL LAYOUT):
+## action (or "stick") -> its center as a fraction of the screen. A control
+## that is missing sits at its default spot.
+var touch_layout := {}
 
 
 func _ready() -> void:
@@ -97,10 +101,18 @@ func load_settings() -> void:
 		var range_: Array = SETTINGS[key]
 		var value: float = cfg.get_value("settings", key, get(key))
 		set(key, clampf(value, range_[0], range_[1]))
+	touch_layout.clear()
+	if cfg.has_section("touch_layout"):
+		for key: String in cfg.get_section_keys("touch_layout"):
+			var at: Variant = cfg.get_value("touch_layout", key)
+			if at is Vector2:
+				touch_layout[StringName(key)] = (at as Vector2).clamp(Vector2.ZERO, Vector2.ONE)
 
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	for key: String in SETTINGS:
 		cfg.set_value("settings", key, get(key))
+	for key: StringName in touch_layout:
+		cfg.set_value("touch_layout", String(key), touch_layout[key])
 	cfg.save(SETTINGS_PATH)

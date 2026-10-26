@@ -2,6 +2,7 @@ class_name SettingsPanel
 extends Control
 ## The v1 settings (§11): look sensitivity, FOV, aim assist, touch control
 ## size and opacity, volume, and 3D resolution. Changes apply live and save on close.
+## CONTROL LAYOUT opens the editor for where the touch controls sit.
 
 signal closed
 
@@ -18,6 +19,7 @@ const ROWS := [
 
 var _values := {}
 var _first: Control
+var _layout: TouchLayoutEditor
 
 
 func _ready() -> void:
@@ -79,6 +81,16 @@ func _ready() -> void:
 		if _first == null:
 			_first = slider
 
+	# Touch devices, plus debug builds so the editor can be tried with a mouse.
+	if DisplayServer.is_touchscreen_available() or OS.is_debug_build():
+		var layout := Button.new()
+		layout.text = "CONTROL LAYOUT"
+		layout.custom_minimum_size = Vector2(300, 60)
+		layout.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		layout.add_theme_font_size_override("font_size", 24)
+		layout.pressed.connect(_open_layout.bind(layout))
+		box.add_child(layout)
+
 	var back := Button.new()
 	back.text = "BACK"
 	back.custom_minimum_size = Vector2(240, 72)
@@ -86,6 +98,10 @@ func _ready() -> void:
 	back.add_theme_font_size_override("font_size", 28)
 	back.pressed.connect(close)
 	box.add_child(back)
+
+	_layout = TouchLayoutEditor.new()
+	_layout.visible = false
+	add_child(_layout)
 
 
 func open() -> void:
@@ -101,7 +117,15 @@ func close() -> void:
 	closed.emit()
 
 
+func _open_layout(from: Button) -> void:
+	Audio.play(&"ui_click")
+	_layout.closed.connect(from.grab_focus, CONNECT_ONE_SHOT)
+	_layout.open()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _layout.visible:
+		return
 	if visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
 		get_viewport().set_input_as_handled()
 		close()

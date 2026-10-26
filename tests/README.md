@@ -9,6 +9,7 @@ rtk proxy python tools/check_game.py res://tests/check_combat.tscn
 rtk proxy python tools/check_game.py res://tests/autoplay.tscn -- 1 10 99
 rtk proxy python tools/check_game.py --rendered res://tests/capture_armory.tscn
 rtk proxy python tools/check_game.py --rendered res://tests/check_mouse_capture.tscn
+rtk proxy python tools/check_game.py res://tests/check_touch_layout.tscn
 rtk proxy python tools/check_game.py res://tests/check_visuals.tscn
 rtk proxy python tools/check_game.py --rendered res://tests/capture_visuals.tscn
 ```
@@ -23,6 +24,8 @@ and normal save loading/writing. Disk tests explicitly exercise the redirected p
 - check_combat.gd: real physics rays for rail/arc/blast/shield/support, burst,
   charge cancellation, burn stacking, grenade input and paused fuse behavior.
 - capture_armory.gd: rendered desktop graph and touch-layout screenshots.
+- check_touch_layout.gd: CONTROL LAYOUT dragging, on-screen clamping, cancel,
+  reset, saving and the in-game controls using the saved spots.
 - check_mouse_capture.gd: actual rendered mouse modes during gameplay, pause,
   menu/Armory and focus transitions; unscaled look deltas and paused-motion rejection.
 - check_visuals.gd: galaxy layout (one spaced star per level, finale at the

@@ -1,0 +1,93 @@
+extends Node
+## Settings > CONTROL LAYOUT: dragging moves a control and only that one,
+## controls stay on screen, CANCEL undoes, RESET restores defaults, and DONE
+## saves a layout that loads back and that the in-game controls use.
+var failures: Array[String] = []
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures.append(message)
+		printerr(message)
+
+func _ready() -> void:
+	if not Progress.isolated:
+		printerr("Run through check_game.py")
+		get_tree().quit(1)
+		return
+	AudioServer.set_bus_mute(0, true)
+	Tuning.touch_layout.clear()
+	var ui := CanvasLayer.new()
+	add_child(ui)
+	var settings := SettingsPanel.new()
+	ui.add_child(settings)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var layout_button: Button = null
+	for node in settings.find_children("*", "Button", true, false):
+		if (node as Button).text == "CONTROL LAYOUT":
+			layout_button = node
+	check(layout_button != null, "settings offer CONTROL LAYOUT in a debug build")
+	layout_button.pressed.emit()
+	var editor := settings._layout
+	check(editor.visible, "CONTROL LAYOUT opens the editor")
+	var controls := editor._controls
+	check(controls.visible and controls.editing, "the editor shows the controls in editing mode")
+	var fire := _button(controls, &"fire")
+	var jump_before := controls._center(_button(controls, &"jump"))
+	var stick_before := controls._stick_home()
+
+	# Drag FIRE to the middle of the screen.
+	var target := controls.size / 2.0
+	controls._edit_press(true, controls._center(fire))
+	check(controls._dragging == &"fire", "pressing on FIRE picks it up")
+	controls._move_control(&"fire", target)
+	controls._edit_press(false, target)
+	check(controls._center(fire).is_equal_approx(target), "FIRE moves to where it was dropped")
+	check(controls._center(_button(controls, &"jump")).is_equal_approx(jump_before), "other buttons stay put")
+	check(controls._stick_home().is_equal_approx(stick_before), "the stick stays put")
+	controls._edit_press(true, Vector2(-500, -500))
+	check(controls._dragging == &"", "pressing empty space picks up nothing")
+	controls._edit_press(false, Vector2.ZERO)
+
+	# Off-screen drops are kept fully on screen.
+	controls._edit_press(true, stick_before)
+	check(controls._dragging == &"stick", "the stick can be picked up")
+	controls._move_control(&"stick", Vector2(-1000, controls.size.y + 1000))
+	var r := TouchControls.STICK_RADIUS * Tuning.touch_scale
+	check(controls._stick_home().is_equal_approx(Vector2(r, controls.size.y - r)), "a control dropped off screen stays on it")
+
+	editor.cancel()
+	check(not editor.visible and Tuning.touch_layout.is_empty(), "CANCEL undoes every move")
+
+	layout_button.pressed.emit()
+	controls._move_control(&"fire", target)
+	editor.reset()
+	check(Tuning.touch_layout.is_empty() and controls._center(fire).is_equal_approx(fire_default(controls, fire)), "RESET returns controls to their defaults")
+	controls._move_control(&"fire", target)
+	editor.done()
+	check(not editor.visible, "DONE closes the editor")
+	var saved: Vector2 = Tuning.touch_layout[&"fire"]
+	Tuning.touch_layout.clear()
+	Tuning.load_settings()
+	check(Tuning.touch_layout.has(&"fire") and (Tuning.touch_layout[&"fire"] as Vector2).is_equal_approx(saved), "DONE saves the layout")
+
+	# A new set of in-game controls uses the saved spot.
+	var game_controls := TouchControls.new()
+	ui.add_child(game_controls)
+	await get_tree().process_frame
+	check(game_controls._center(_button(game_controls, &"fire")).is_equal_approx(saved * game_controls.size), "in-game controls use the saved layout")
+
+	Tuning.touch_layout.clear()
+	Tuning.save_settings()
+	print("OK" if failures.is_empty() else "%d FAILURES" % failures.size())
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+func _button(controls: TouchControls, action: StringName) -> Dictionary:
+	for b: Dictionary in controls._buttons:
+		if b.action == action:
+			return b
+	return {}
+
+func fire_default(controls: TouchControls, b: Dictionary) -> Vector2:
+	return controls.size + (b["offset"] as Vector2) * Tuning.touch_scale
