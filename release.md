@@ -31,6 +31,12 @@ work below with:
   pause upload instead of overwriting.
 - Store: new listing copy, What's new text, nine new 1920x1080 screenshots,
   `store/play-games/ach_100.png`.
+- Performance (27 October 2026): level geometry merged per material (draw
+  calls ~290-460 down to ~60-100), only nearby rooms drawn, no moon shadows on
+  phones, 3D rendered at 70% on phones with a sharpening pass (new 3D
+  RESOLUTION setting), enemy models preloaded, shared shot-effect resources.
+- Settings > CONTROL LAYOUT: drag every touch button and the stick; saved per
+  device as screen fractions.
 
 ## Unreleased — Arsenal & Skills
 

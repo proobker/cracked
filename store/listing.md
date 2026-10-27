@@ -44,6 +44,7 @@ The level select is now a galaxy. Every level is a named star; fly between them 
 NEW: the Armory. Earn coins and XP, unlock six new guns and three grenades, and grow a huge skill tree.
 NEW: The Crown, a final level at the galaxy's core with 25 waves of bosses, and The Abyss, an endless mode for after.
 NEW: Galaxy Conquered achievement.
+Smoother on phones; move touch controls in Settings.
 Fixed joystick, icon-first Armory, new shield and support robots.
 
 ## Play Games: new achievement
