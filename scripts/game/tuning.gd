@@ -87,8 +87,8 @@ func _ready() -> void:
 
 func apply_graphics() -> void:
 	var root := get_tree().root
-	# FSR needs the Mobile or Forward+ renderer; Compatibility only has bilinear.
-	var fsr := RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	# FSR1 needs Forward+; Mobile (phones) and Compatibility only have bilinear.
+	var fsr := RenderingServer.get_current_rendering_method() == "forward_plus"
 	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if fsr and render_scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
 	root.scaling_3d_scale = render_scale
 
