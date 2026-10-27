@@ -68,6 +68,7 @@ func reset() -> void:
 	for action in _button_fingers.values():
 		PlayerInput.release(action)
 	_button_fingers.clear()
+	_dragging = &""
 	_stick_finger = -1
 	_look_finger = -1
 	PlayerInput.clear_touch()
@@ -75,7 +76,9 @@ func reset() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible:
+	# In the tree, not just this node: the layout editor's copy stays visible
+	# itself while the hidden editor holds it, and must not grab play touches.
+	if not is_visible_in_tree():
 		return
 	if editing:
 		_edit_input(event)

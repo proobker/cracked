@@ -1,7 +1,8 @@
 extends Node
 ## Settings > CONTROL LAYOUT: dragging moves a control and only that one,
 ## controls stay on screen, CANCEL undoes, RESET restores defaults, and DONE
-## saves a layout that loads back and that the in-game controls use.
+## saves a layout that loads back and that the in-game controls use; touches
+## in play never move a control. Also: the upscale sharpening switches on.
 var failures: Array[String] = []
 
 func check(ok: bool, message: String) -> void:
@@ -72,11 +73,27 @@ func _ready() -> void:
 	Tuning.load_settings()
 	check(Tuning.touch_layout.has(&"fire") and (Tuning.touch_layout[&"fire"] as Vector2).is_equal_approx(saved), "DONE saves the layout")
 
+	# Closed, the editor's controls ignore touches: play must not move them.
+	var touch := InputEventScreenTouch.new()
+	touch.index = 0
+	touch.pressed = true
+	touch.position = saved * controls.size
+	controls._input(touch)
+	check(controls._dragging == &"" and (Tuning.touch_layout[&"fire"] as Vector2).is_equal_approx(saved), "touches in play never move controls")
+
 	# A new set of in-game controls uses the saved spot.
 	var game_controls := TouchControls.new()
 	ui.add_child(game_controls)
 	await get_tree().process_frame
 	check(game_controls._center(_button(game_controls, &"fire")).is_equal_approx(saved * game_controls.size), "in-game controls use the saved layout")
+
+	# Without FSR (here, headless), a scaled-down 3D view gets the sharpening pass.
+	Tuning.render_scale = 0.7
+	Tuning.apply_graphics()
+	check(Tuning._sharpen.visible, "a scaled 3D view is sharpened without FSR")
+	Tuning.render_scale = 1.0
+	Tuning.apply_graphics()
+	check(not Tuning._sharpen.visible, "a full-resolution view is not sharpened")
 
 	Tuning.touch_layout.clear()
 	Tuning.save_settings()

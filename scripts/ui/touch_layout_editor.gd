@@ -78,6 +78,7 @@ func done() -> void:
 
 func _close() -> void:
 	Audio.play(&"ui_click")
+	_controls.reset() # drops a drag still in progress
 	visible = false
 	closed.emit()
 

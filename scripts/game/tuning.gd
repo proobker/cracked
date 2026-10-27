@@ -77,6 +77,9 @@ var touch_scale := 1.0
 ## that is missing sits at its default spot.
 var touch_layout := {}
 
+## The sharpening pass over an upscaled 3D view (apply_graphics).
+var _sharpen: CanvasLayer
+
 
 func _ready() -> void:
 	if OS.has_feature("mobile"):
@@ -87,10 +90,30 @@ func _ready() -> void:
 
 func apply_graphics() -> void:
 	var root := get_tree().root
-	# FSR1 needs Forward+; Mobile (phones) and Compatibility only have bilinear.
+	var scaled := render_scale < 1.0
+	# FSR1 needs Forward+. Mobile (phones) upscales bilinearly instead and gets
+	# our own sharpening pass on top, so a lower scale still looks crisp.
 	var fsr := RenderingServer.get_current_rendering_method() == "forward_plus"
-	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if fsr and render_scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
+	root.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if fsr and scaled else Viewport.SCALING_3D_MODE_BILINEAR
 	root.scaling_3d_scale = render_scale
+	if _sharpen == null:
+		_sharpen = _build_sharpen()
+	_sharpen.visible = scaled and not fsr
+
+
+## A full-screen pass under every UI layer, so it sharpens only the 3D view.
+func _build_sharpen() -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.layer = -100
+	var rect := ColorRect.new()
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/upscale_sharpen.gdshader")
+	rect.material = mat
+	layer.add_child(rect)
+	add_child(layer)
+	return layer
 
 
 func load_settings() -> void:
