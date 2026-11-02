@@ -4,6 +4,10 @@ extends Node
 ## here and from Input actions, never raw touch events. Autoloaded as
 ## `PlayerInput`.
 
+## Landscape height of a typical phone. Touch controls are drawn for it, so a
+## bigger screen (a tablet) shrinks them back to this physical size.
+const PHONE_HEIGHT_INCHES := 3.0
+
 ## Set by the touch stick. Wins over keyboard/gamepad while non-zero.
 var touch_move := Vector2.ZERO
 var touch_sprint := false
@@ -71,9 +75,29 @@ func consume_look(delta: float) -> Vector2:
 	return out
 
 
+## A swipe across the screen height, or across a phone's height on a taller
+## screen, turns touch_look_deg_per_screen: the same thumb travel turns as far
+## on a tablet as on a phone.
 func add_touch_look(relative: Vector2) -> void:
 	var height: float = get_viewport().get_visible_rect().size.y
+	height = minf(height, _units_per_inch() * PHONE_HEIGHT_INCHES)
 	_look_accum += relative / height * Tuning.touch_look_deg_per_screen
+
+
+## Multiplies touch control sizes: 1.0 on a phone, less on a bigger screen so
+## a tablet gets thumb-sized controls rather than phone ones blown up.
+func touch_fit() -> float:
+	return clampf(_units_per_inch() * PHONE_HEIGHT_INCHES / 720.0, 0.5, 1.0)
+
+
+## UI units per physical inch. Infinite off mobile, where DPI is unreliable
+## and screens are not held, so nothing is fitted there.
+func _units_per_inch() -> float:
+	if not OS.has_feature("mobile"):
+		return INF
+	var units: float = get_viewport().get_visible_rect().size.y
+	var inches := DisplayServer.window_get_size().y / float(DisplayServer.screen_get_dpi())
+	return units / inches if inches > 0.0 else INF
 
 
 func press(action: StringName) -> void:

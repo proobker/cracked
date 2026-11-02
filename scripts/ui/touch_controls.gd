@@ -97,7 +97,7 @@ func _input(event: InputEvent) -> void:
 
 func _on_down(finger: int, pos: Vector2) -> void:
 	for b in _buttons:
-		if pos.distance_to(_center(b)) <= float(b["r"]) * Tuning.touch_scale:
+		if pos.distance_to(_center(b)) <= float(b["r"]) * _scale():
 			var action: StringName = b["action"]
 			_button_fingers[finger] = action
 			PlayerInput.press(action)
@@ -107,7 +107,7 @@ func _on_down(finger: int, pos: Vector2) -> void:
 			queue_redraw()
 			return
 	var home := _stick_home()
-	if _stick_finger == -1 and pos.distance_to(home) <= STICK_RADIUS * Tuning.touch_scale * STICK_GRAB:
+	if _stick_finger == -1 and pos.distance_to(home) <= STICK_RADIUS * _scale() * STICK_GRAB:
 		_stick_finger = finger
 		_stick_origin = home
 		_move_stick(pos)
@@ -118,7 +118,7 @@ func _on_down(finger: int, pos: Vector2) -> void:
 func _on_drag(finger: int, pos: Vector2, relative: Vector2) -> void:
 	if _button_fingers.get(finger) == &"grenade":
 		for b in _buttons:
-			if b.action == &"grenade" and pos.distance_to(_center(b)) > float(b.r) * Tuning.touch_scale * 1.5:
+			if b.action == &"grenade" and pos.distance_to(_center(b)) > float(b.r) * _scale() * 1.5:
 				player.cancel_grenade()
 				PlayerInput.release(&"grenade")
 				_button_fingers.erase(finger)
@@ -129,7 +129,7 @@ func _on_drag(finger: int, pos: Vector2, relative: Vector2) -> void:
 
 
 func _move_stick(pos: Vector2) -> void:
-	var radius := STICK_RADIUS * Tuning.touch_scale
+	var radius := STICK_RADIUS * _scale()
 	var offset := pos - _stick_origin
 	PlayerInput.touch_sprint = offset.length() / radius > SPRINT_RING
 	PlayerInput.touch_move = offset.limit_length(radius) / radius
@@ -140,7 +140,7 @@ func _move_stick(pos: Vector2) -> void:
 func _stick_home() -> Vector2:
 	if Tuning.touch_layout.has(&"stick"):
 		return Tuning.touch_layout[&"stick"] * size
-	return Vector2(0.0, size.y) + STICK_HOME * Tuning.touch_scale
+	return Vector2(0.0, size.y) + STICK_HOME * _scale()
 
 
 ## Picks up the control under a finger (or the mouse, off a touchscreen),
@@ -174,19 +174,19 @@ func _edit_press(pressed: bool, pos: Vector2) -> void:
 
 func _control_at(pos: Vector2) -> StringName:
 	for b in _buttons:
-		if pos.distance_to(_center(b)) <= float(b["r"]) * Tuning.touch_scale:
+		if pos.distance_to(_center(b)) <= float(b["r"]) * _scale():
 			return b["action"]
-	if pos.distance_to(_stick_home()) <= STICK_RADIUS * Tuning.touch_scale:
+	if pos.distance_to(_stick_home()) <= STICK_RADIUS * _scale():
 		return &"stick"
 	return &""
 
 
 ## Moves a control's center to pos, kept fully on screen.
 func _move_control(key: StringName, pos: Vector2) -> void:
-	var r := STICK_RADIUS * Tuning.touch_scale
+	var r := STICK_RADIUS * _scale()
 	for b in _buttons:
 		if b["action"] == key:
-			r = float(b["r"]) * Tuning.touch_scale
+			r = float(b["r"]) * _scale()
 	var at := pos.clamp(Vector2(r, r), (size - Vector2(r, r)).max(Vector2(r, r)))
 	Tuning.touch_layout[key] = at / size
 	queue_redraw()
@@ -218,13 +218,18 @@ func _ready_fraction(action: StringName) -> float:
 	return 1.0
 
 
+## The player's CONTROL SIZE, fitted to the screen's physical size.
+func _scale() -> float:
+	return Tuning.touch_scale * PlayerInput.touch_fit()
+
+
 func _center(b: Dictionary) -> Vector2:
 	if Tuning.touch_layout.has(b["action"]):
 		return Tuning.touch_layout[b["action"]] * size
-	var offset: Vector2 = b["offset"] * Tuning.touch_scale
+	# The top button stays clear of the HUD title, whatever its size.
 	if b.get("top", false):
-		return Vector2(size.x / 2.0, 0.0) + offset
-	return size + offset
+		return Vector2(size.x / 2.0, 0.0) + b["offset"]
+	return size + b["offset"] * _scale()
 
 
 func _draw() -> void:
@@ -232,7 +237,7 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	for b in _buttons:
 		var c := _center(b)
-		var r: float = float(b["r"]) * Tuning.touch_scale
+		var r: float = float(b["r"]) * _scale()
 		var held: bool = _button_fingers.values().has(b["action"]) or _dragging == b["action"]
 		var ready := _ready_fraction(b["action"])
 		var ring := Color(0.3, 0.95, 1.0, alpha * (1.0 if ready >= 1.0 else 0.35))
@@ -241,13 +246,13 @@ func _draw() -> void:
 		if ready < 1.0 and ready > 0.0:
 			draw_arc(c, r, -PI / 2.0, -PI / 2.0 + TAU * ready, 48, Color(0.3, 0.95, 1.0, alpha), 3.0)
 		var label: String = b["label"]
-		var font_size := 18
+		var font_size := roundi(18 * minf(_scale(), 1.0))
 		var text_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)
 		draw_string(font, c + Vector2(-text_size.x / 2.0, font_size / 3.0), label,
 			HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, Color(1, 1, 1, alpha * 1.6))
 
 	# The stick always sits at home; only the knob moves.
-	var radius := STICK_RADIUS * Tuning.touch_scale
+	var radius := STICK_RADIUS * _scale()
 	var home := _stick_home()
 	var held := _stick_finger != -1
 	if editing:
@@ -256,8 +261,9 @@ func _draw() -> void:
 		var moving := _dragging == &"stick"
 		draw_circle(home, radius, Color(1, 1, 1, alpha * (0.3 if moving else 0.14)))
 		draw_arc(home, radius, 0.0, TAU, 48, Color(1, 1, 1, alpha), 3.0)
-		var text_size := font.get_string_size("MOVE", HORIZONTAL_ALIGNMENT_CENTER, -1, 18)
-		draw_string(font, home + Vector2(-text_size.x / 2.0, 6.0), "MOVE", HORIZONTAL_ALIGNMENT_CENTER, -1, 18, Color(1, 1, 1, alpha * 1.6))
+		var font_size := roundi(18 * minf(_scale(), 1.0))
+		var text_size := font.get_string_size("MOVE", HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)
+		draw_string(font, home + Vector2(-text_size.x / 2.0, font_size / 3.0), "MOVE", HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, Color(1, 1, 1, alpha * 1.6))
 		return
 	draw_circle(home, radius, Color(1, 1, 1, alpha * (0.14 if held else 0.08)))
 	draw_arc(home, radius, 0.0, TAU, 48, Color(1, 1, 1, alpha * (1.0 if held else 0.5)), 3.0 if held else 2.0)

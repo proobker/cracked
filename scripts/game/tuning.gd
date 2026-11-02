@@ -83,7 +83,10 @@ var _sharpen: CanvasLayer
 
 func _ready() -> void:
 	if OS.has_feature("mobile"):
-		render_scale = 0.7
+		# 0.7 of a 2400x1080 phone; bigger screens (tablets) render no more
+		# pixels than that by default, since their GPUs are rarely faster.
+		var screen := Vector2(DisplayServer.screen_get_size())
+		render_scale = clampf(0.7 * sqrt(2400.0 * 1080.0 / maxf(screen.x * screen.y, 1.0)), 0.5, 0.7)
 	load_settings()
 	apply_graphics()
 

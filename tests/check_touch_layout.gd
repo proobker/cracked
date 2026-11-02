@@ -55,7 +55,7 @@ func _ready() -> void:
 	controls._edit_press(true, stick_before)
 	check(controls._dragging == &"stick", "the stick can be picked up")
 	controls._move_control(&"stick", Vector2(-1000, controls.size.y + 1000))
-	var r := TouchControls.STICK_RADIUS * Tuning.touch_scale
+	var r := TouchControls.STICK_RADIUS * controls._scale()
 	check(controls._stick_home().is_equal_approx(Vector2(r, controls.size.y - r)), "a control dropped off screen stays on it")
 
 	editor.cancel()
@@ -107,4 +107,4 @@ func _button(controls: TouchControls, action: StringName) -> Dictionary:
 	return {}
 
 func fire_default(controls: TouchControls, b: Dictionary) -> Vector2:
-	return controls.size + (b["offset"] as Vector2) * Tuning.touch_scale
+	return controls.size + (b["offset"] as Vector2) * controls._scale()
