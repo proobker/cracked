@@ -146,8 +146,14 @@ func _on_authenticated(is_authenticated: bool) -> void:
 
 ## Cloud and phone are merged by keeping the further of each (Progress.merge),
 ## so neither side can lose a clear; the result goes back up.
+## A null snapshot or empty content means no prior cloud save — treat as fresh
+## so we immediately upload local progress instead of blocking indefinitely.
 func _on_cloud_loaded(snapshot: RefCounted) -> void:
-	if snapshot and not _merge_bytes(snapshot.content):
+	var has_content := snapshot != null \
+		and snapshot.content != null \
+		and (snapshot.content as PackedByteArray).size() > 0
+	if has_content and not _merge_bytes(snapshot.content):
+		# Unreadable data — pause uploads to avoid clobbering the cloud copy.
 		_loaded = false
 		return
 	_loaded = true
