@@ -20,6 +20,10 @@ config/version="1.1.1"
 run/main_scene="res://scenes/intro/intro.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.png"
+boot_splash/image="res://assets/ui/boot_splash.png"
+boot_splash/bg_color=Color(0.02, 0.04, 0.09, 1)
+boot_splash/fullsize=true
+boot_splash/minimum_display_time=0
 
 [autoload]
 
@@ -53,3 +57,4 @@ enabled=PackedStringArray("res://addons/GodotPlayGameServices/plugin.cfg")
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.02, 0.04, 0.09, 1)
