@@ -2,7 +2,7 @@
 
 | File | Purpose and side effects |
 |---|---|
-| build_release.sh | Release-signed AAB/APK build; requests signing credentials and writes build outputs |
+| build_release.sh | Release-signed, versioned AAB/APK build; reads ignored local signing settings from .env |
 | deploy_site.sh | Temporary gh-pages worktree, copy/commit/push website publication |
 | play_games_setup.sh | Interactive Play Games account/configuration setup |
 | fit_image.py | Pillow-based scale-to-cover and center crop; writes an RGB PNG at exact dimensions |
@@ -18,8 +18,8 @@ It converts to RGB (removing transparency), resizes with Lanczos and crops
 centrally. Choose a separate output path to preserve the original image.
 
 [release.md](../release.md) owns release records. Align project.godot and both
-export presets before building: build_release.sh derives its suggested GitHub
-release version from the first version/name entry in export_presets.cfg.
+export presets before building: build_release.sh derives versioned output names
+and its suggested GitHub release version from the first version/name entry in export_presets.cfg.
 
 Validate gameplay/migration before preparing expansion builds. This docs update
 does not run build, setup or deployment scripts.

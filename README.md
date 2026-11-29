@@ -167,14 +167,14 @@ walks through all of the above from scratch.
 ## Release builds and the website
 
 ```sh
-bash tools/build_release.sh   # asks for the keystore password; builds build/cracked.aab + build/cracked.apk
+bash tools/build_release.sh   # reads ignored local signing settings from .env; builds versioned AAB + APK
 bash tools/deploy_site.sh     # publishes site/ (and the builds) to gh-pages
 ```
 
 The site at <https://cracked.rabidahal.com.np> (home, privacy policy, terms)
 lives in `site/` and is served by GitHub Pages from the `gh-pages` branch;
 Cloudflare has a DNS-only CNAME `cracked` → `proobker.github.io`. Upload
-`build/cracked.aab` to Play (Internal testing). Store screenshots come from
+the generated `build/cracked-<version>.aab` to Play (Internal testing). Store screenshots come from
 `godot --path . --resolution 1920x1080 res://tests/capture_store.tscn` (saved to
 `store/screenshots/`).
 

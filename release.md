@@ -70,15 +70,26 @@ The expansion leaderboard ID remains empty to protect legacy rankings.
 
 ## Current development metadata
 
-Local Android playtest, 23 October 2026: exported the latest working tree as
+Local Android playtest, 23 October 2026: exported the working tree as
 `build/android/cracked-debug.apk`, installed it on `Medium_Phone_API_36.1`
 (`emulator-5554`), and verified normal foreground launch without game errors.
-This is a debug build for manual testing, not a Play upload or release artifact.
+This was a debug build for manual testing, not a Play upload or release artifact.
 
-Project version and both Android presets now agree on **1.0.1 / code 2**;
-the versioned APK export path was aligned as well. These retain the latest
-known uploaded identity; they do not make this expansion an uploaded 1.0.1
-artifact. Assign a new name/code before exporting an uploadable expansion build.
+Project version and both Android presets now target **1.1.1 / code 4**. The
+release build script created `build/cracked-1.1.1.aab` and
+`build/cracked-1.1.1.apk` on 10 November 2026. These are prepared artifacts,
+not an upload; the previous recorded Play Console version remains 1.0.1 / code 2.
+
+## 1.1.1 (code 4) — Packaging fix
+
+**Prepared 10 November 2026; not uploaded.** Fixes the Android APK preset's
+stale 1.1.0 default filename. The release script writes versioned AAB/APK
+artifacts without replacing the existing unversioned build outputs.
+
+Validation: Godot 4.7.2 loaded the project; Android export completed for both
+artifacts. APK signature verified with `apksigner`; its manifest reports
+`com.cracked.pro`, version name 1.1.1, and code 4. AAB signature verified with
+`jarsigner`. No install/device check or Play upload was performed.
 
 ## Release procedure
 

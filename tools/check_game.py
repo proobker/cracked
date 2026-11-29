@@ -16,6 +16,7 @@ if not engine:
     raise SystemExit("Set GODOT to the installed Godot executable.")
 profile = root / "build" / "test-profile"
 profile.mkdir(parents=True, exist_ok=True)
+(profile / "Godot" / "app_userdata" / "cracked" / "logs").mkdir(parents=True, exist_ok=True)
 env = dict(os.environ, APPDATA=str(profile), LOCALAPPDATA=str(profile), XDG_DATA_HOME=str(profile), XDG_CONFIG_HOME=str(profile))
 args = sys.argv[1:]
 rendered = "--rendered" in args
