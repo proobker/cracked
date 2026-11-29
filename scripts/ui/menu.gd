@@ -226,7 +226,7 @@ func _build_top_bar() -> void:
 	info_vbox.add_child(name_row)
 	
 	_profile_name = Label.new()
-	_profile_name.text = "Player"
+	_profile_name.text = PlayGames.player_name if not PlayGames.player_name.is_empty() else "Player"
 	_profile_name.add_theme_font_size_override("font_size", 16)
 	_profile_name.add_theme_color_override("font_color", Color.WHITE)
 	name_row.add_child(_profile_name)
@@ -626,12 +626,15 @@ func _on_google_games_pressed() -> void:
 
 
 func _refresh_profile() -> void:
-	if PlayGames.signed_in and not PlayGames.player_name.is_empty():
+	if not PlayGames.player_name.is_empty():
 		_profile_name.text = PlayGames.player_name
+	else:
+		_profile_name.text = "Player"
+	
+	if PlayGames.signed_in:
 		_gpg_status_btn.text = "🎮 GOOGLE PLAY: CONNECTED"
 		_gpg_status_btn.add_theme_color_override("font_color", Color(0.3, 0.95, 0.4))
 	else:
-		_profile_name.text = "Player" if PlayGames.player_name.is_empty() else PlayGames.player_name
 		_gpg_status_btn.text = "🎮 SIGN IN WITH GOOGLE"
 		_gpg_status_btn.add_theme_color_override("font_color", CYAN)
 	

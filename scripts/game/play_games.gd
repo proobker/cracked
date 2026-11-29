@@ -77,8 +77,7 @@ func _load_local_profile() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PROFILE_PATH) == OK:
 		player_name = cfg.get_value("profile", "player_name", "")
-		if OS.get_name() != "Android":
-			signed_in = cfg.get_value("profile", "signed_in", false)
+		signed_in = cfg.get_value("profile", "signed_in", false)
 
 
 func _save_local_profile() -> void:
@@ -118,16 +117,38 @@ func _start() -> void:
 	_leaderboards = _client("leaderboards/leaderboards_client.gd")
 	_achievements = _client("achievements/achievements_client.gd")
 	_sign_in.user_authenticated.connect(_on_authenticated)
-	_players.current_player_loaded.connect(func(player: RefCounted) -> void:
-		if player and not str(player.display_name).is_empty():
-			player_name = player.display_name
-			_save_local_profile()
-		signed_in_changed.emit())
+	_players.current_player_loaded.connect(_on_player_loaded)
+	if core.android_plugin:
+		core.android_plugin.currentPlayerLoaded.connect(_on_android_player_loaded_json)
 	_snapshots.game_loaded.connect(_on_cloud_loaded)
 	_snapshots.conflict_emitted.connect(_on_conflict)
 	Progress.changed.connect(_schedule_upload)
 	available = true
 	_sign_in.is_authenticated()
+
+
+func _on_player_loaded(player: Variant) -> void:
+	if player:
+		var name_found := ""
+		if "display_name" in player and not str(player.display_name).is_empty():
+			name_found = str(player.display_name)
+		elif "title" in player and not str(player.title).is_empty():
+			name_found = str(player.title)
+		if not name_found.is_empty():
+			player_name = name_found
+			_save_local_profile()
+	signed_in_changed.emit()
+
+
+func _on_android_player_loaded_json(json_str: String) -> void:
+	var parser := JSON.new()
+	if parser.parse(json_str) == OK and parser.data is Dictionary:
+		var d: Dictionary = parser.data
+		var tag: String = str(d.get("displayName", d.get("display_name", "")))
+		if not tag.is_empty():
+			player_name = tag
+			_save_local_profile()
+			signed_in_changed.emit()
 
 
 func _client(script: String) -> Node:
@@ -149,6 +170,13 @@ func _on_authenticated(is_authenticated: bool) -> void:
 ## A null snapshot or empty content means no prior cloud save — treat as fresh
 ## so we immediately upload local progress instead of blocking indefinitely.
 func _on_cloud_loaded(snapshot: RefCounted) -> void:
+	if snapshot and "metadata" in snapshot and snapshot.metadata and "owner" in snapshot.metadata:
+		var owner: Variant = snapshot.metadata.owner
+		if owner and "display_name" in owner and not str(owner.display_name).is_empty():
+			if player_name.is_empty() or player_name == "Player":
+				player_name = str(owner.display_name)
+				_save_local_profile()
+				signed_in_changed.emit()
 	var bytes := _extract_bytes(snapshot)
 	if not bytes.is_empty() and not _merge_bytes(bytes):
 		# Unreadable data — pause uploads to avoid clobbering the cloud copy.
