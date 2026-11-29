@@ -27,6 +27,8 @@ const ACHIEVEMENTS := {10: "CgkIt_aIjdgTEAIQAw", 25: "CgkIt_aIjdgTEAIQBA", 50: "
 ## Furthest wave reached in the endless level. Empty = off.
 const ENDLESS_LEADERBOARD_ID := ""
 
+const PROFILE_PATH := "user://play_games_profile.cfg"
+
 ## True once the plugin is up; the menu offers SIGN IN while not signed in.
 var available := false
 var signed_in := false
@@ -43,14 +45,47 @@ var _loaded := false # never upload before the cloud copy has been merged in
 func _ready() -> void:
 	if Progress.isolated:
 		return
+	_load_local_profile()
 	if OS.get_name() == "Android":
 		# The plugin's autoload is registered after this one.
 		_start.call_deferred()
+	else:
+		available = true
+		signed_in_changed.emit()
 
 
 func sign_in() -> void:
 	if _sign_in:
 		_sign_in.sign_in()
+	else:
+		# Offline / desktop developer fallback: allows testing login flow directly
+		signed_in = not signed_in
+		if signed_in and player_name.is_empty():
+			player_name = "Player_01"
+		_save_local_profile()
+		signed_in_changed.emit()
+
+
+func sign_out() -> void:
+	signed_in = false
+	player_name = ""
+	_save_local_profile()
+	signed_in_changed.emit()
+
+
+func _load_local_profile() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(PROFILE_PATH) == OK:
+		player_name = cfg.get_value("profile", "player_name", "")
+		if OS.get_name() != "Android":
+			signed_in = cfg.get_value("profile", "signed_in", false)
+
+
+func _save_local_profile() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("profile", "player_name", player_name)
+	cfg.set_value("profile", "signed_in", signed_in)
+	cfg.save(PROFILE_PATH)
 
 
 ## A level was cleared with this score; Progress has already recorded it.
@@ -84,7 +119,9 @@ func _start() -> void:
 	_achievements = _client("achievements/achievements_client.gd")
 	_sign_in.user_authenticated.connect(_on_authenticated)
 	_players.current_player_loaded.connect(func(player: RefCounted) -> void:
-		player_name = player.display_name
+		if player and not str(player.display_name).is_empty():
+			player_name = player.display_name
+			_save_local_profile()
 		signed_in_changed.emit())
 	_snapshots.game_loaded.connect(_on_cloud_loaded)
 	_snapshots.conflict_emitted.connect(_on_conflict)

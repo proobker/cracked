@@ -36,19 +36,21 @@ var json_marshaller := JsonMarshaller.new()
 func initialize() -> PlayGamesPluginError:
 	var plugin_name := "GodotPlayGameServices"
 	
-	if not android_plugin:
-		if Engine.has_singleton(plugin_name):
-			print("GodotPlayGameServices plugin initialized successfully.")
-			
-			android_plugin = Engine.get_singleton(plugin_name)
-			android_plugin.initialize()
-			
-			android_plugin.imageStored.connect(func(file_path: String):
-				image_stored.emit(file_path)
-			)
-			return PlayGamesPluginError.OK
-		else:
-			printerr("GodotPlayGameServices not found. Google Play Games Services will not work.")
+	if android_plugin:
+		return PlayGamesPluginError.OK
+	
+	if Engine.has_singleton(plugin_name):
+		print("GodotPlayGameServices plugin initialized successfully.")
+		
+		android_plugin = Engine.get_singleton(plugin_name)
+		android_plugin.initialize()
+		
+		android_plugin.imageStored.connect(func(file_path: String):
+			image_stored.emit(file_path)
+		)
+		return PlayGamesPluginError.OK
+	else:
+		printerr("GodotPlayGameServices not found. Google Play Games Services will not work.")
 	
 	return PlayGamesPluginError.PLUGIN_NOT_FOUND
 
