@@ -94,6 +94,7 @@ func _ready() -> void:
 	_build_panels(ui_layer)
 	
 	PlayGames.signed_in_changed.connect(_refresh_profile)
+	Progress.changed.connect(_refresh_profile)
 	Progress.changed.connect(_refresh_resources)
 	_refresh_profile()
 	_refresh_resources()
