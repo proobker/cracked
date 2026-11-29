@@ -7,6 +7,8 @@ Package: `com.cracked.pro`. Last Play Console update supplied by the owner:
 
 | Version | Code | Artifact | Uploaded (Console display) | Observed status |
 |---|---:|---|---|---|
+| 1.1.2 | 5 | App bundle | Prepared 29 Nov 2026 | Built release AAB; signed with upload key |
+| 1.1.1 | 4 | App bundle | Used in Play Console | Superseded |
 | 1.0.1 | 2 | App bundle | 19 Oct 2026, 10:38 | Active; track unspecified |
 | 1.0.0 | 1 | App bundle | 19 Oct 2026, 08:58 | Not supplied |
 
@@ -79,6 +81,37 @@ Project version and both Android presets now target **1.1.1 / code 4**. The
 release build script created `build/cracked-1.1.1.aab` and
 `build/cracked-1.1.1.apk` on 10 November 2026. These are prepared artifacts,
 not an upload; the previous recorded Play Console version remains 1.0.1 / code 2.
+
+## 1.1.2 (code 5) — Mobile Controls, UI Overhaul, Play Games Sync & Intro
+
+**Prepared 29 November 2026; release artifact built.** Comprehensive update addressing
+mobile controls, main menu presentation, cloud save synchronization, profile display,
+and boot visual polish:
+
+- **Simultaneous multi-touch mobile controls:** Enabled concurrent touch handling across
+  virtual buttons (firing, dashing, abilities) so action inputs no longer cancel or block
+  each other during intense combat.
+- **Main menu overhaul:** Replaced flat layout with 3D rotating Bean Hero pedestal,
+  streamlined bottom navigation bar (Home, Sectors, Armory, Practice, Settings), and
+  corrected button end-clipping on ultrawide mobile screens.
+- **Custom boot splash & animated intro:** Replaced default engine gray screen with
+  a custom neon cyber boot splash (`assets/ui/boot_splash.png`, clear color `#050a17`)
+  and an animated "CRACKED" logo intro sequence (`scenes/intro/intro.tscn`) with tap/key skip.
+- **Google Play cloud save & level sync:** Fixed player level resetting to Lv. 1 after
+  reinstallation. Profile level now synchronizes with both earned XP and unlocked campaign
+  sectors (`Progress.player_level()`), and null/first-time snapshots merge safely without
+  clobbering local progress.
+- **Google Play gamer tag resolution:** Profile card displays the player's actual Google
+  Play Gamer Tag instead of "Player", resolving across `currentPlayerLoaded` events,
+  snapshot owner metadata, and local disk cache fallback.
+- **Codebase cleanup:** Purged legacy test logs, benchmark traces, and superseded build
+  artifacts while preserving release keystores and release outputs.
+
+Validation: Godot 4.7.2 headless export generated `build/cracked-1.1.2.aab` (~60.3 MB).
+Signature verified with `jarsigner -verify` against `build/keystores/upload-keystore.jks`
+(alias `upload`, SHA1 `13:C5:42:87:21:35:0A:1B:20:C6:06:2C:34:C5:48:5A:B5:77:F5:F6`).
+Debug APK tested on physical device (`135654053B001206`) confirming multi-touch,
+intro animation, and profile synchronization.
 
 ## 1.1.1 (code 4) — Packaging fix
 
