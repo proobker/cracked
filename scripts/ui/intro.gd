@@ -1,15 +1,15 @@
-extends Node
+extends CanvasLayer
 ## Boot intro: fades in the logo, holds, fades out, then loads the main menu.
-## Skip by tapping / clicking anywhere.
+## Skip by tapping / clicking / pressing any key.
 
 const NEXT_SCENE := "res://scenes/menu.tscn"
 const FADE_IN  := 0.6
 const HOLD     := 1.5
 const FADE_OUT := 0.6
 
-@onready var logo:     TextureRect = $Logo
-@onready var tween_node: Node = self   # we create tweens on self
-var _skipped := false
+@onready var logo: TextureRect = $Control/Logo
+var _tween: Tween
+var _done := false
 
 
 func _ready() -> void:
@@ -18,30 +18,27 @@ func _ready() -> void:
 
 
 func _play() -> void:
-	var tw := create_tween()
-	tw.tween_property(logo, "modulate:a", 1.0, FADE_IN).set_trans(Tween.TRANS_SINE)
-	tw.tween_interval(HOLD)
-	tw.tween_property(logo, "modulate:a", 0.0, FADE_OUT).set_trans(Tween.TRANS_SINE)
-	tw.tween_callback(_go_to_menu)
+	_tween = create_tween()
+	_tween.tween_property(logo, "modulate:a", 1.0, FADE_IN).set_trans(Tween.TRANS_SINE)
+	_tween.tween_interval(HOLD)
+	_tween.tween_property(logo, "modulate:a", 0.0, FADE_OUT).set_trans(Tween.TRANS_SINE)
+	_tween.tween_callback(_advance)
 
 
-func _go_to_menu() -> void:
-	if _skipped:
+func _advance() -> void:
+	if _done:
 		return
-	_skipped = true
+	_done = true
 	get_tree().change_scene_to_file(NEXT_SCENE)
 
 
 func _input(event: InputEvent) -> void:
-	if _skipped:
+	if _done:
 		return
-	var is_tap   := event is InputEventScreenTouch and event.pressed
-	var is_click := event is InputEventMouseButton and event.pressed
-	var is_key   := event is InputEventKey and event.pressed
-	if is_tap or is_click or is_key:
-		_skipped = true
-		# Kill tween cleanly then go
-		for tw in get_tree().get_processed_tweens():
-			tw.kill()
-		logo.modulate.a = 0.0
-		get_tree().change_scene_to_file(NEXT_SCENE)
+	var skip := (event is InputEventScreenTouch and event.pressed) \
+		or (event is InputEventMouseButton and event.pressed) \
+		or (event is InputEventKey and event.pressed)
+	if skip:
+		if _tween:
+			_tween.kill()
+		_advance()
