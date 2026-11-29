@@ -35,7 +35,7 @@ func _advance() -> void:
 func _input(event: InputEvent) -> void:
 	if _done:
 		return
-	var skip := (event is InputEventScreenTouch and event.pressed) \
+	var skip: bool = (event is InputEventScreenTouch and event.pressed) \
 		or (event is InputEventMouseButton and event.pressed) \
 		or (event is InputEventKey and event.pressed)
 	if skip:
