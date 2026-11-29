@@ -149,10 +149,8 @@ func _on_authenticated(is_authenticated: bool) -> void:
 ## A null snapshot or empty content means no prior cloud save — treat as fresh
 ## so we immediately upload local progress instead of blocking indefinitely.
 func _on_cloud_loaded(snapshot: RefCounted) -> void:
-	var has_content := snapshot != null \
-		and snapshot.content != null \
-		and (snapshot.content as PackedByteArray).size() > 0
-	if has_content and not _merge_bytes(snapshot.content):
+	var bytes := _extract_bytes(snapshot)
+	if not bytes.is_empty() and not _merge_bytes(bytes):
 		# Unreadable data — pause uploads to avoid clobbering the cloud copy.
 		_loaded = false
 		return
@@ -161,14 +159,31 @@ func _on_cloud_loaded(snapshot: RefCounted) -> void:
 
 
 func _on_conflict(conflict: RefCounted) -> void:
-	if conflict.server_snapshot and not _merge_bytes(conflict.server_snapshot.content):
-		_loaded = false
-		return
-	if conflict.conflicting_snapshot and not _merge_bytes(conflict.conflicting_snapshot.content):
-		_loaded = false
-		return
+	if conflict.server_snapshot:
+		var bytes := _extract_bytes(conflict.server_snapshot)
+		if not bytes.is_empty() and not _merge_bytes(bytes):
+			_loaded = false
+			return
+	if conflict.conflicting_snapshot:
+		var bytes := _extract_bytes(conflict.conflicting_snapshot)
+		if not bytes.is_empty() and not _merge_bytes(bytes):
+			_loaded = false
+			return
 	_loaded = true
 	_upload()
+
+
+func _extract_bytes(snapshot: RefCounted) -> PackedByteArray:
+	if snapshot == null or not ("content" in snapshot) or snapshot.content == null:
+		return PackedByteArray()
+	var raw: Variant = snapshot.content
+	if raw is PackedByteArray:
+		return raw
+	if raw is Array:
+		return PackedByteArray(raw)
+	if raw is String:
+		return (raw as String).to_utf8_buffer()
+	return PackedByteArray()
 
 
 func _merge_bytes(bytes: PackedByteArray) -> bool:

@@ -52,7 +52,7 @@ func best_for(level: int) -> int:
 	return int(best.get(level, 0))
 
 func player_level() -> int:
-	return SkillCatalog.player_level(ledger.xp)
+	return clampi(maxi(SkillCatalog.player_level(ledger.xp), unlocked), 1, 30)
 
 func snapshot(practice := false) -> Dictionary:
 	if practice:
@@ -125,6 +125,11 @@ func merge(data: Dictionary, persist := true) -> void:
 				clears[str(int(key))] = true
 		ledger.merge(data.get("records", {}), data.get("conflicts", []))
 		endless_wave = maxi(endless_wave, int(data.get("endless_wave", 0)))
+		# Data repair: ensure clears and clear rewards exist for all sectors prior to unlocked
+		for n in range(1, unlocked):
+			clears[str(n)] = true
+		for key: String in clears:
+			_add_clear_reward(int(key))
 		# Disk load restores choices; cloud merges retain local choices.
 		if not persist:
 			active = data.get("active", []).duplicate()

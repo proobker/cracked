@@ -38,6 +38,7 @@ var _gpg_status_btn: Button
 var _coins_label: Label
 var _stars_label: Label
 var _record_label: Label
+var _deploy_sector_label: Label
 
 var _weapons_panel: WeaponsPanel
 var _skills_panel: SkillsPanel
@@ -481,6 +482,7 @@ func _build_bottom_bar() -> void:
 	s_vbox.add_child(mode_title)
 	
 	var sub_lvl := Label.new()
+	_deploy_sector_label = sub_lvl
 	sub_lvl.text = "SECTOR %d · DEPLOY" % Progress.unlocked
 	sub_lvl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub_lvl.add_theme_font_size_override("font_size", 10)
@@ -646,6 +648,8 @@ func _refresh_profile() -> void:
 
 
 func _refresh_resources() -> void:
+	if is_instance_valid(_deploy_sector_label):
+		_deploy_sector_label.text = "SECTOR %d · DEPLOY" % Progress.unlocked
 	if is_instance_valid(_coins_label):
 		_coins_label.text = _format_number(Progress.ledger.coins)
 	if is_instance_valid(_stars_label):

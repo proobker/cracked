@@ -19,11 +19,9 @@ config/description="A neon-lit death run, ninety-nine levels deep."
 config/version="1.1.1"
 run/main_scene="res://scenes/intro/intro.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.png"
-boot_splash/image="res://assets/ui/boot_splash.png"
 boot_splash/bg_color=Color(0.02, 0.04, 0.09, 1)
-boot_splash/fullsize=true
-boot_splash/minimum_display_time=0
+boot_splash/image="res://assets/ui/boot_splash.png"
+config/icon="res://icon.png"
 
 [autoload]
 
