@@ -36,7 +36,7 @@ var _stick_finger := -1
 var _stick_origin := Vector2.ZERO
 var _stick_knob := Vector2.ZERO
 var _look_finger := -1
-var _button_fingers := {} # finger index -> action
+var _button_fingers := {} # finger index -> Array[StringName]
 var _dragging: StringName = &"" # the control being moved while editing
 
 
@@ -65,14 +65,30 @@ func set_shown(shown: bool) -> void:
 func reset() -> void:
 	if is_instance_valid(player):
 		player.cancel_grenade()
-	for action in _button_fingers.values():
-		PlayerInput.release(action)
+	for actions: Array in _button_fingers.values():
+		for action in actions:
+			PlayerInput.release(action)
 	_button_fingers.clear()
 	_dragging = &""
 	_stick_finger = -1
 	_look_finger = -1
 	PlayerInput.clear_touch()
 	queue_redraw()
+
+
+func _is_action_held(action: StringName) -> bool:
+	for actions: Array in _button_fingers.values():
+		if actions.has(action):
+			return true
+	return false
+
+
+func _buttons_at(pos: Vector2, slop: float = 1.0) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for b in _buttons:
+		if pos.distance_to(_center(b)) <= float(b["r"]) * _scale() * slop:
+			result.append(b["action"])
+	return result
 
 
 func _input(event: InputEvent) -> void:
@@ -96,16 +112,16 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_down(finger: int, pos: Vector2) -> void:
-	for b in _buttons:
-		if pos.distance_to(_center(b)) <= float(b["r"]) * _scale():
-			var action: StringName = b["action"]
-			_button_fingers[finger] = action
+	var hits := _buttons_at(pos, 1.15)
+	if not hits.is_empty():
+		_button_fingers[finger] = hits
+		for action in hits:
 			PlayerInput.press(action)
 			# The fire button doubles as a look zone: drag while firing (§4).
 			if action == &"fire" and _look_finger == -1:
 				_look_finger = finger
-			queue_redraw()
-			return
+		queue_redraw()
+		return
 	var home := _stick_home()
 	if _stick_finger == -1 and pos.distance_to(home) <= STICK_RADIUS * _scale() * STICK_GRAB:
 		_stick_finger = finger
@@ -116,12 +132,15 @@ func _on_down(finger: int, pos: Vector2) -> void:
 
 
 func _on_drag(finger: int, pos: Vector2, relative: Vector2) -> void:
-	if _button_fingers.get(finger) == &"grenade":
-		for b in _buttons:
-			if b.action == &"grenade" and pos.distance_to(_center(b)) > float(b.r) * _scale() * 1.5:
-				player.cancel_grenade()
-				PlayerInput.release(&"grenade")
-				_button_fingers.erase(finger)
+	if _button_fingers.has(finger):
+		var actions: Array = _button_fingers[finger]
+		if actions.has(&"grenade"):
+			for b in _buttons:
+				if b.action == &"grenade" and pos.distance_to(_center(b)) > float(b.r) * _scale() * 1.5:
+					if is_instance_valid(player):
+						player.cancel_grenade()
+					PlayerInput.release(&"grenade")
+					actions.erase(&"grenade")
 	if finger == _stick_finger:
 		_move_stick(pos)
 	if finger == _look_finger:
@@ -194,8 +213,11 @@ func _move_control(key: StringName, pos: Vector2) -> void:
 
 func _on_up(finger: int) -> void:
 	if _button_fingers.has(finger):
-		PlayerInput.release(_button_fingers[finger])
+		var actions: Array = _button_fingers[finger]
 		_button_fingers.erase(finger)
+		for action in actions:
+			if not _is_action_held(action):
+				PlayerInput.release(action)
 	if finger == _stick_finger:
 		_stick_finger = -1
 		PlayerInput.clear_touch()
@@ -238,7 +260,7 @@ func _draw() -> void:
 	for b in _buttons:
 		var c := _center(b)
 		var r: float = float(b["r"]) * _scale()
-		var held: bool = _button_fingers.values().has(b["action"]) or _dragging == b["action"]
+		var held: bool = _is_action_held(b["action"]) or _dragging == b["action"]
 		var ready := _ready_fraction(b["action"])
 		var ring := Color(0.3, 0.95, 1.0, alpha * (1.0 if ready >= 1.0 else 0.35))
 		draw_circle(c, r, Color(1, 1, 1, alpha * (0.5 if held else 0.18)))

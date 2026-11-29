@@ -100,6 +100,8 @@ func _ready() -> void:
 	_score.combo_lost.connect(_on_combo_lost)
 
 	_capture_mouse(true)
+	if OS.has_feature("mobile"):
+		Input.set_emulate_mouse_from_touch(false)
 	if mode == Mode.PRACTICE:
 		_start_practice()
 	else:
@@ -157,6 +159,8 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	PlayerInput.release_pointer()
+	if OS.has_feature("mobile"):
+		Input.set_emulate_mouse_from_touch(true)
 
 
 func _set_paused(paused: bool) -> void:
@@ -164,6 +168,8 @@ func _set_paused(paused: bool) -> void:
 	_touch.reset()
 	_touch.set_shown(not paused)
 	_capture_mouse(not paused)
+	if OS.has_feature("mobile"):
+		Input.set_emulate_mouse_from_touch(paused)
 	if paused:
 		_hud.show_overlay("PAUSED", "", [
 			[&"resume", "RESUME"], [&"settings", "SETTINGS"], [&"restart", "RESTART"], [&"menu", "MENU"],
@@ -184,6 +190,8 @@ func _end_run_quiet() -> void:
 	_touch.reset()
 	_touch.set_shown(false)
 	_capture_mouse(false)
+	if OS.has_feature("mobile"):
+		Input.set_emulate_mouse_from_touch(true)
 	Audio.stop_music()
 
 
