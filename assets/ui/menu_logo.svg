@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="96" viewBox="0 0 460 96">
+  <defs>
+    <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF3399" />
+      <stop offset="50%" stop-color="#FF66CC" />
+      <stop offset="100%" stop-color="#33CCFF" />
+    </linearGradient>
+    <linearGradient id="boxGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0a1224" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#04060d" stop-opacity="0.95" />
+    </linearGradient>
+  </defs>
+  <!-- Background sci-fi frame -->
+  <polygon points="12,4 448,4 456,12 456,84 448,92 12,92 4,84 4,12" fill="url(#boxGrad)" stroke="#33CCFF" stroke-width="1.5" stroke-opacity="0.6"/>
+  <!-- Decorative corner tech brackets -->
+  <path d="M4 24 V12 L12 4 H24" fill="none" stroke="#FF3399" stroke-width="2.5"/>
+  <path d="M456 24 V12 L448 4 H436" fill="none" stroke="#33CCFF" stroke-width="2.5"/>
+  <path d="M4 72 V84 L12 92 H24" fill="none" stroke="#33CCFF" stroke-width="2.5"/>
+  <path d="M456 72 V84 L448 92 H436" fill="none" stroke="#FF3399" stroke-width="2.5"/>
+  <!-- Cyber Cut Title: CRACKED -->
+  <g fill="none" stroke="url(#neonGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- C -->
+    <path d="M72 24 H48 L36 36 V52 L48 64 H72"/>
+    <!-- R -->
+    <path d="M86 64 V24 H106 C116 24 120 32 112 42 L122 64 M108 42 H86"/>
+    <!-- A -->
+    <path d="M136 64 L150 24 H158 L172 64 M141 49 H167"/>
+    <!-- C -->
+    <path d="M216 24 H192 L180 36 V52 L192 64 H216"/>
+    <!-- K -->
+    <path d="M232 24 V64 M232 44 L258 24 M241 38 L260 64"/>
+    <!-- E -->
+    <path d="M276 24 H304 M276 43 H298 M276 64 H304 M276 24 V64"/>
+    <!-- D -->
+    <path d="M320 24 H340 C354 24 362 34 362 44 C362 54 354 64 340 64 H320 V24 Z"/>
+  </g>
+  <!-- Cyber Slash accent -->
+  <line x1="382" y1="20" x2="398" y2="68" stroke="#33CCFF" stroke-width="2" stroke-dasharray="6,4"/>
+  <line x1="392" y1="20" x2="408" y2="68" stroke="#FF3399" stroke-width="2" stroke-dasharray="6,4"/>
+  <!-- Tagline -->
+  <text x="230" y="80" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="bold" letter-spacing="3" fill="#A0C0E0">NEON-LIT DEATH RUN ACROSS A HOSTILE GALAXY</text>
+</svg>

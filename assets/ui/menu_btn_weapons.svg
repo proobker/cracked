@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="52" viewBox="0 0 144 52">
+  <defs>
+    <linearGradient id="wBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141824" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#080a12" stop-opacity="0.98"/>
+    </linearGradient>
+  </defs>
+  <polygon points="10,2 134,2 142,10 142,42 134,50 10,50 2,42 2,10" fill="url(#wBg)" stroke="#FFCC33" stroke-width="1.5" stroke-opacity="0.8"/>
+  <path d="M2 14 V10 L10 2 H18" fill="none" stroke="#FFCC33" stroke-width="2"/>
+  <!-- Gun silhouette icon -->
+  <g fill="none" stroke="#FFCC33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(14, 15) scale(0.35)">
+    <path d="M10 28H54M54 25V31"/><path d="M30 24H48V32H30Z"/><path d="M18 24H30V34H18Z"/><path d="M26 34L22 46H28L31 34"/><path d="M18 28L8 31V41L16 36"/><path d="M18 34L14 44H19L21 34"/>
+  </g>
+  <text x="82" y="32" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" letter-spacing="2" fill="#FFFFFF">WEAPONS</text>
+</svg>

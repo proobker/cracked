@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="64" viewBox="0 0 240 64">
+  <defs>
+    <linearGradient id="goldBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c1404" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0a0702" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="goldStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFCC33"/>
+      <stop offset="100%" stop-color="#FF9900"/>
+    </linearGradient>
+  </defs>
+  <polygon points="12,3 228,3 237,12 237,52 228,61 12,61 3,52 3,12" fill="url(#goldBg)" stroke="url(#goldStroke)" stroke-width="2"/>
+  <path d="M3 18 V12 L12 3 H20" fill="none" stroke="#FFF" stroke-width="2"/>
+  <path d="M237 46 V52 L228 61 H220" fill="none" stroke="#FFF" stroke-width="2"/>
+  <!-- Stars -->
+  <path d="M70 16 L72 12 L74 16 L78 17 L75 20 L76 24 L72 22 L68 24 L69 20 L66 17 Z" fill="#FFCC33"/>
+  <path d="M120 15 L122 10 L124 15 L129 16 L125 19 L126 24 L122 21 L118 24 L119 19 L115 16 Z" fill="#FFE066"/>
+  <path d="M170 16 L172 12 L174 16 L178 17 L175 20 L176 24 L172 22 L168 24 L169 20 L166 17 Z" fill="#FFCC33"/>
+  <!-- Text: CAMPAIGN -->
+  <text x="120" y="42" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="900" letter-spacing="2" fill="#FFD700">CAMPAIGN</text>
+  <!-- Subtext: DEPLOY -->
+  <text x="120" y="54" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="bold" letter-spacing="3" fill="#33CCFF">SECTOR DEPLOY</text>
+</svg>
