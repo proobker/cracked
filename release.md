@@ -113,6 +113,17 @@ Signature verified with `jarsigner -verify` against `build/keystores/upload-keys
 Debug APK tested on physical device (`135654053B001206`) confirming multi-touch,
 intro animation, and profile synchronization.
 
+Signing key reference:
+
+| Key | SHA-1 | Purpose |
+|---|---|---|
+| Upload keystore (`upload-keystore.jks`, alias `upload`) | `13:C5:42:87:21:35:0A:1B:20:C6:06:2C:34:C5:48:5A:B5:77:F5:F6` | Signs AAB uploaded to Play Console; used by `build_release.sh` |
+| Play App Signing key — current (Google-managed, quantum-ready) | `1A:17:99:9C:B4:A6:B1:CF:C6:D2:5F:CD:38:51:92:C5:62:D8:96:74` | Google re-signs AAB with this before distributing to users via Play Store |
+| Play App Signing key — previous (retired Nov 2026) | `EA:8B:5B:D5:5C:FE:96:0F:90:E4:97:6C:38:8F:23:3D:2A:DD:FE:B9` | No longer used for new installs |
+
+Both SHA-1s have corresponding Android OAuth clients in Google Cloud project `cracked-512108`
+so Play Games sign-in works for both Play Store downloads and direct sideloaded APKs.
+
 ## 1.1.1 (code 4) — Packaging fix
 
 **Prepared 10 November 2026; not uploaded.** Fixes the Android APK preset's

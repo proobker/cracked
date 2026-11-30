@@ -160,9 +160,27 @@ one of the Android credentials from step 3. Debug and release builds are
 signed by different keys, and each needs its own credential.
 
 Current setup: Play Games project ID `676484758327` (Cloud project
-`cracked-512108`), Android credentials for the release and debug keys,
-saved games on, OAuth consent screen published. `tools/play_games_setup.sh`
-walks through all of the above from scratch.
+`cracked-512108`), OAuth consent screen published, saved games on.
+`tools/play_games_setup.sh` walks through all of the above from scratch.
+
+**Android OAuth clients** (Google Cloud project `cracked-512108`,
+credentials page: `console.cloud.google.com/apis/credentials?project=cracked-512108`):
+
+| Credential name | SHA-1 | Used when |
+|---|---|---|
+| Cracked Android Play signing | `1A:17:99:9C:B4:A6:B1:CF:C6:D2:5F:CD:38:51:92:C5:62:D8:96:74` | Downloaded from Play Store (current quantum-ready App Signing key) |
+| Cracked Android release | `13:C5:42:87:21:35:0A:1B:20:C6:06:2C:34:C5:48:5A:B5:77:F5:F6` | Sideloaded APK signed by upload keystore |
+| Cracked Android debug | *(Godot debug keystore SHA-1)* | Debug builds during development |
+
+**Upload keystore** (signs AABs uploaded to Play Console, never distributed directly):
+`build/keystores/upload-keystore.jks`, alias `upload`,
+SHA-1 `13:C5:42:87:21:35:0A:1B:20:C6:06:2C:34:C5:48:5A:B5:77:F5:F6`.
+Credentials in `.env` (git-ignored).
+
+**Play App Signing key** (Google re-signs AABs with this before delivery to users):
+Current key SHA-1 `1A:17:99:9C:B4:A6:B1:CF:C6:D2:5F:CD:38:51:92:C5:62:D8:96:74` (quantum-ready, upgraded Nov 2026).
+Previous key SHA-1 `EA:8B:5B:D5:5C:FE:96:0F:90:E4:97:6C:38:8F:23:3D:2A:DD:FE:B9` (retired).
+Google manages both keys; cannot upgrade again until 2 November 2027.
 
 ## Release builds and the website
 
