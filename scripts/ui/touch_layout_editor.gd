@@ -8,7 +8,6 @@ signal closed
 
 var _controls: TouchControls
 var _before := {}
-var _done: Button
 
 
 func _ready() -> void:
@@ -49,14 +48,13 @@ func _ready() -> void:
 	box.add_child(row)
 	_button(row, "RESET", reset)
 	_button(row, "CANCEL", cancel)
-	_done = _button(row, "DONE", done)
+	_button(row, "DONE", done)
 
 
 func open() -> void:
 	_before = Tuning.touch_layout.duplicate()
 	visible = true
 	_controls.queue_redraw()
-	_done.grab_focus.call_deferred()
 
 
 ## Every control back to its default spot. Still undone by CANCEL.
@@ -83,16 +81,11 @@ func _close() -> void:
 	closed.emit()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
-		get_viewport().set_input_as_handled()
-		cancel()
-
-
 func _button(parent: Control, text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(170, 64)
+	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", 24)
 	b.pressed.connect(action)
 	parent.add_child(b)

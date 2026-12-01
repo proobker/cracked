@@ -18,7 +18,6 @@ const ROWS := [
 ]
 
 var _values := {}
-var _first: Control
 var _layout: TouchLayoutEditor
 
 
@@ -78,8 +77,6 @@ func _ready() -> void:
 		slider.value_changed.connect(_on_changed.bind(key))
 		_show_value(key)
 		box.add_child(line)
-		if _first == null:
-			_first = slider
 
 	# Touch devices, plus debug builds so the editor can be tried with a mouse.
 	if DisplayServer.is_touchscreen_available() or OS.is_debug_build():
@@ -87,14 +84,16 @@ func _ready() -> void:
 		layout.text = "CONTROL LAYOUT"
 		layout.custom_minimum_size = Vector2(300, 60)
 		layout.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		layout.focus_mode = Control.FOCUS_NONE
 		layout.add_theme_font_size_override("font_size", 24)
-		layout.pressed.connect(_open_layout.bind(layout))
+		layout.pressed.connect(_open_layout)
 		box.add_child(layout)
 
 	var back := Button.new()
 	back.text = "BACK"
 	back.custom_minimum_size = Vector2(240, 72)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.focus_mode = Control.FOCUS_NONE
 	back.add_theme_font_size_override("font_size", 28)
 	back.pressed.connect(close)
 	box.add_child(back)
@@ -106,8 +105,6 @@ func _ready() -> void:
 
 func open() -> void:
 	visible = true
-	if _first:
-		_first.grab_focus.call_deferred()
 
 
 func close() -> void:
@@ -117,18 +114,9 @@ func close() -> void:
 	closed.emit()
 
 
-func _open_layout(from: Button) -> void:
+func _open_layout() -> void:
 	Audio.play(&"ui_click")
-	_layout.closed.connect(from.grab_focus, CONNECT_ONE_SHOT)
 	_layout.open()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if _layout.visible:
-		return
-	if visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
-		get_viewport().set_input_as_handled()
-		close()
 
 
 func _on_changed(value: float, key: String) -> void:

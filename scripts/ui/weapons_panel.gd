@@ -443,7 +443,7 @@ func _build_arsenal_column(parent: HBoxContainer) -> void:
 	col_header.add_theme_constant_override("separation", 10)
 	arsenal_vbox.add_child(col_header)
 	
-	var col_titles := ["1  Light / CQB", "2  Scatter & Heavy", "3  Rifles & Energy"]
+	var col_titles := ["Light / CQB", "Scatter & Heavy", "Rifles & Energy"]
 	for title in col_titles:
 		var lbl := Label.new()
 		lbl.text = title
@@ -467,7 +467,7 @@ func _build_arsenal_column(parent: HBoxContainer) -> void:
 		var weapons_list: Array = WEAPONS_COLUMNS[col_idx]
 		for row_idx in weapons_list.size():
 			var winfo: Dictionary = weapons_list[row_idx]
-			var card := _create_weapon_card(winfo, row_idx + 1)
+			var card := _create_weapon_card(winfo)
 			col_vbox.add_child(card)
 			_cards[winfo.id] = card
 	
@@ -484,12 +484,12 @@ func _build_arsenal_column(parent: HBoxContainer) -> void:
 	
 	for i in GRENADES_ROW.size():
 		var ninfo: Dictionary = GRENADES_ROW[i]
-		var card := _create_grenade_card(ninfo, i + 1)
+		var card := _create_grenade_card(ninfo)
 		nade_row.add_child(card)
 		_cards[ninfo.id] = card
 
 
-func _create_weapon_card(winfo: Dictionary, index: int) -> PanelContainer:
+func _create_weapon_card(winfo: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "card_" + winfo.id
 	card.custom_minimum_size = Vector2(210, 76)
@@ -515,24 +515,15 @@ func _create_weapon_card(winfo: Dictionary, index: int) -> PanelContainer:
 	vbox.add_theme_constant_override("separation", 2)
 	card.add_child(vbox)
 	
-	# Top line: number shortcut on left, name on right
-	var top := HBoxContainer.new()
-	vbox.add_child(top)
-	
-	var num := Label.new()
-	num.text = str(index)
-	num.add_theme_font_size_override("font_size", 11)
-	num.modulate = Color(1, 1, 1, 0.45)
-	top.add_child(num)
-	
+	# Top line: weapon name
 	var name_lbl := Label.new()
 	name_lbl.name = "Name"
 	name_lbl.text = winfo.name
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_lbl.add_theme_font_size_override("font_size", 12)
 	name_lbl.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
-	top.add_child(name_lbl)
+	vbox.add_child(name_lbl)
 	
 	# Center: Specific Gun Silhouette SVG Icon
 	var icon := TextureRect.new()
@@ -570,7 +561,7 @@ func _create_weapon_card(winfo: Dictionary, index: int) -> PanelContainer:
 	return card
 
 
-func _create_grenade_card(ninfo: Dictionary, index: int) -> PanelContainer:
+func _create_grenade_card(ninfo: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "card_" + ninfo.id
 	card.custom_minimum_size = Vector2(210, 68)
@@ -595,23 +586,14 @@ func _create_grenade_card(ninfo: Dictionary, index: int) -> PanelContainer:
 	vbox.add_theme_constant_override("separation", 2)
 	card.add_child(vbox)
 	
-	var top := HBoxContainer.new()
-	vbox.add_child(top)
-	
-	var num := Label.new()
-	num.text = str(index)
-	num.add_theme_font_size_override("font_size", 11)
-	num.modulate = Color(1, 1, 1, 0.45)
-	top.add_child(num)
-	
 	var name_lbl := Label.new()
 	name_lbl.name = "Name"
 	name_lbl.text = ninfo.name
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_lbl.add_theme_font_size_override("font_size", 12)
 	name_lbl.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
-	top.add_child(name_lbl)
+	vbox.add_child(name_lbl)
 	
 	var icon := TextureRect.new()
 	icon.name = "Icon"
@@ -653,26 +635,16 @@ func _build_footer(parent: VBoxContainer) -> void:
 	parent.add_child(footer)
 	
 	var hint1 := Label.new()
-	hint1.text = "◀ [1] TOUCH A SLOT ON LEFT"
+	hint1.text = "◀ 1. TOUCH A SLOT ON LEFT"
 	hint1.add_theme_font_size_override("font_size", 12)
 	hint1.add_theme_color_override("font_color", CYAN)
 	footer.add_child(hint1)
 	
 	var hint2 := Label.new()
-	hint2.text = "▶ [2] TOUCH WEAPON TO EQUIP"
+	hint2.text = "▶ 2. TOUCH WEAPON TO EQUIP"
 	hint2.add_theme_font_size_override("font_size", 12)
 	hint2.add_theme_color_override("font_color", GOLD)
 	footer.add_child(hint2)
-	
-	var footer_spacer := Control.new()
-	footer_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer.add_child(footer_spacer)
-	
-	var hint3 := Label.new()
-	hint3.text = "[ESC] BACK"
-	hint3.add_theme_font_size_override("font_size", 12)
-	hint3.modulate = Color(1, 1, 1, 0.6)
-	footer.add_child(hint3)
 
 
 func _on_weapon_clicked(id: String) -> void:
@@ -941,9 +913,3 @@ func open(for_practice := false) -> void:
 func close() -> void:
 	visible = false
 	closed.emit()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("pause"):
-		get_viewport().set_input_as_handled()
-		close()

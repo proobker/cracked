@@ -26,7 +26,6 @@ const COLORS := [Color("45dfc4"), Color("78b4ff"), Color("f5a957")]
 func _ready() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	focus_mode = Control.FOCUS_ALL
 	resized.connect(func() -> void:
 		_pan += (size - _last_size) / 2
 		_last_size = size
@@ -166,7 +165,6 @@ func _gui_input(event: InputEvent) -> void:
 			_dragging = event.pressed
 			if event.pressed:
 				_travel = 0
-				grab_focus()
 			elif _travel < 10:
 				inspect_at(event.position)
 	elif event is InputEventMouseMotion:
@@ -199,27 +197,6 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 	elif event is InputEventMagnifyGesture:
 		zoom_by(event.factor, event.position)
-	elif event is InputEventKey and event.pressed:
-		var direction := Vector2.ZERO
-		match event.keycode:
-			KEY_LEFT: direction = Vector2.LEFT
-			KEY_RIGHT: direction = Vector2.RIGHT
-			KEY_UP: direction = Vector2.UP
-			KEY_DOWN: direction = Vector2.DOWN
-			KEY_ENTER, KEY_SPACE: selected.emit(_focus)
-			KEY_F: fit_all()
-			KEY_EQUAL, KEY_PLUS: zoom_by(1.2)
-			KEY_MINUS: zoom_by(1.0 / 1.2)
-		if direction != Vector2.ZERO:
-			var best := ""
-			var score := INF
-			for id: String in _positions:
-				var delta: Vector2 = _positions[id] - _positions[_focus]
-				if delta.dot(direction) > 0 and delta.normalized().dot(direction) > 0.5 and delta.length() < score:
-					best = id
-					score = delta.length()
-			if not best.is_empty():
-				focus_node(best)
 	accept_event()
 
 func inspect_at(at: Vector2) -> void:

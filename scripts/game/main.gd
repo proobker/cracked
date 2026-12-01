@@ -4,6 +4,9 @@ extends Node3D
 ## player, systems, and UI, and wires them together. Owns pausing, death,
 ## clearing the level, and instant retry (§8).
 
+const LevelCleared = preload("res://scripts/ui/level_cleared.gd")
+const RunFailed = preload("res://scripts/ui/run_failed.gd")
+
 enum Mode { RUN, PRACTICE }
 
 ## Set by the menu before loading this scene.
@@ -178,11 +181,6 @@ func _set_paused(paused: bool) -> void:
 		_hud.hide_overlay()
 
 
-func _end_run(title: String, body: String, buttons: Array) -> void:
-	_end_run_quiet()
-	_hud.show_overlay(title, body, buttons)
-
-
 ## Ends the run without the HUD overlay, for screens that bring their own.
 func _end_run_quiet() -> void:
 	_over = true
@@ -244,19 +242,26 @@ func _on_player_died(cause: String) -> void:
 	Audio.play(&"lose")
 	if mode == Mode.PRACTICE:
 		return
+	_end_run_quiet()
+	var screen := RunFailed.new()
+	screen.level = level
+	screen.score = _score.score
+	screen.best_combo = _score.best
+	screen.cause = cause
 	if Levels.is_endless(level):
 		var best_before := Progress.endless_wave
 		Progress.record_endless(_director.wave, _score.score)
 		PlayGames.endless_ended(_director.wave)
-		var record := "   ·   new best" if _director.wave > best_before else "   ·   best %d" % Progress.endless_wave
-		_end_run("CONSUMED", "%s   ·   wave %d%s\n%d score   ·   x%d best combo\n%s" % [
-			Levels.name_for(level), _director.wave, record, _score.score, _score.best, cause,
-		], [[&"restart", "AGAIN"], [&"menu", "MENU"]])
-		return
-	var reached := "the boss" if _director.is_boss_wave() else "room %d / %d" % [_run.room_index + 1, _run.room_count()]
-	_end_run("DEAD", "%s, %s   ·   %d score   ·   x%d best combo\n%s" % [
-		Levels.name_for(level), reached, _score.score, _score.best, cause,
-	], [[&"restart", "RETRY"], [&"menu", "MENU"]])
+		screen.endless = true
+		screen.wave = _director.wave
+		screen.best_wave = Progress.endless_wave
+		screen.new_best_wave = _director.wave > best_before
+	else:
+		screen.reached = "the boss" if _director.is_boss_wave() else "room %d / %d" % [_run.room_index + 1, _run.room_count()]
+		screen.room_index = _run.room_index
+		screen.room_count = _run.room_count()
+	screen.action.connect(_on_overlay_action)
+	_hud.get_parent().add_child(screen)
 
 
 func _on_level_complete() -> void:
@@ -271,14 +276,6 @@ func _on_level_complete() -> void:
 		return
 	_pending_complete = false
 	PlayGames.level_cleared(level, _score.score)
-	var notes: Array[String] = []
-	if record:
-		notes.append("new best")
-	if first_clear and level < Levels.COUNT:
-		notes.append("new star charted")
-	var body := "%d score   ·   x%d best combo" % [_score.score, _score.best]
-	if not notes.is_empty():
-		body += "\n" + "   ·   ".join(notes)
 	if level == Levels.FINALE:
 		_end_run_quiet()
 		var screen := Conquered.new()
@@ -286,7 +283,15 @@ func _on_level_complete() -> void:
 		screen.action.connect(_on_overlay_action)
 		_hud.get_parent().add_child(screen)
 	else:
-		_end_run("%s CONQUERED" % Levels.name_for(level), body, [[&"next", "NEXT STAR"], [&"restart", "REPLAY"], [&"menu", "MENU"]])
+		_end_run_quiet()
+		var screen := LevelCleared.new()
+		screen.level = level
+		screen.score = _score.score
+		screen.best_combo = _score.best
+		screen.first_clear = first_clear
+		screen.is_record = record
+		screen.action.connect(_on_overlay_action)
+		_hud.get_parent().add_child(screen)
 
 
 func _on_shot_result(result: String) -> void:

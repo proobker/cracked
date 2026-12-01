@@ -145,6 +145,8 @@ func _ensure(action: StringName) -> void:
 
 func _key(action: StringName, keycode: Key) -> void:
 	_ensure(action)
+	if OS.has_feature("mobile"):
+		return
 	var ev := InputEventKey.new()
 	ev.physical_keycode = keycode
 	InputMap.action_add_event(action, ev)

@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Boot intro: fades in the logo, holds, fades out, then loads the main menu.
-## Skip by tapping / clicking / pressing any key.
+## Skip by tapping or clicking.
 
 const NEXT_SCENE := "res://scenes/menu.tscn"
 const FADE_IN  := 0.6
@@ -36,8 +36,7 @@ func _input(event: InputEvent) -> void:
 	if _done:
 		return
 	var skip: bool = (event is InputEventScreenTouch and event.pressed) \
-		or (event is InputEventMouseButton and event.pressed) \
-		or (event is InputEventKey and event.pressed)
+		or (event is InputEventMouseButton and event.pressed)
 	if skip:
 		if _tween:
 			_tween.kill()

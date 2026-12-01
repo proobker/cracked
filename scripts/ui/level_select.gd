@@ -138,7 +138,6 @@ func open() -> void:
 	_map.selected = target
 	_show_card(target)
 	_map.travel_to.call_deferred(target)
-	_map.grab_focus.call_deferred()
 
 
 func close() -> void:
@@ -146,12 +145,6 @@ func close() -> void:
 	_autostart = false
 	visible = false
 	closed.emit()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")):
-		get_viewport().set_input_as_handled()
-		close()
 
 
 func _refresh() -> void:

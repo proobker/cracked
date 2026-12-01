@@ -112,7 +112,6 @@ static func _far_enough(at: Vector2) -> bool:
 
 func _ready() -> void:
 	clip_contents = true
-	focus_mode = Control.FOCUS_ALL
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visibility_changed.connect(func() -> void: set_process(is_visible_in_tree()))
 
@@ -251,7 +250,6 @@ func _gui_input(event: InputEvent) -> void:
 			_dragging = event.pressed
 			if event.pressed:
 				_travel = 0.0
-				grab_focus()
 			elif _travel < 12.0 and _touches.size() <= 1:
 				_tap(event.position)
 	elif event is InputEventMouseMotion and _dragging and _touches.size() < 2:
@@ -275,19 +273,6 @@ func _gui_input(event: InputEvent) -> void:
 			_zoom_by(points[0].distance_to(points[1]) / before, (points[0] + points[1]) / 2.0)
 	elif event is InputEventMagnifyGesture:
 		_zoom_by(event.factor, event.position)
-	elif event is InputEventKey and event.pressed:
-		var direction := Vector2.ZERO
-		match event.keycode:
-			KEY_LEFT: direction = Vector2.LEFT
-			KEY_RIGHT: direction = Vector2.RIGHT
-			KEY_UP: direction = Vector2.UP
-			KEY_DOWN: direction = Vector2.DOWN
-			KEY_ENTER, KEY_SPACE, KEY_KP_ENTER: activated.emit(selected)
-			KEY_EQUAL, KEY_PLUS: _zoom_by(1.2, size / 2.0)
-			KEY_MINUS: _zoom_by(1.0 / 1.2, size / 2.0)
-		if direction != Vector2.ZERO:
-			_step(direction)
-		accept_event()
 	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A:
 		activated.emit(selected)
 		accept_event()

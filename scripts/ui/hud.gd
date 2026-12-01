@@ -209,29 +209,24 @@ func notice(text: String, seconds := 5.0) -> void:
 	_notice_left = seconds
 
 
-## buttons: an array of [id, label] pairs. The first one takes focus, so a
-## gamepad or keyboard can confirm it straight away.
+## buttons: an array of [id, label] pairs.
 func show_overlay(title: String, body: String, buttons: Array) -> void:
 	_overlay_title.text = title
 	_overlay_body.text = body
 	for child in _overlay_buttons.get_children():
 		child.queue_free()
-	var first: Button = null
 	for pair: Array in buttons:
 		var b := Button.new()
 		b.text = pair[1]
 		b.custom_minimum_size = Vector2(220, 72)
+		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", 28)
 		var id: StringName = pair[0]
 		b.pressed.connect(func() -> void:
 			Audio.play(&"ui_click")
 			overlay_action.emit(id))
 		_overlay_buttons.add_child(b)
-		if first == null:
-			first = b
 	_overlay.visible = true
-	if first:
-		first.grab_focus.call_deferred()
 
 
 func hide_overlay() -> void:
@@ -298,5 +293,5 @@ func _place(control: Control, ax: float, ay: float, left: float, top: float, rig
 func set_progress(level: int, coins: int, unbanked: int, grenade: String, charges: int, practice: bool) -> void:
 	# Called every frame: set the text once, so an unchanged value costs no relayout.
 	var text := "PRACTICE - no rewards" if practice else "LV %d  |  BANK %d  |  ROOM +%d" % [level, coins, unbanked]
-	text += "\n%s  %d  [G / LB]" % [grenade.to_upper() if not grenade.is_empty() else "GRENADES LOCKED", charges]
+	text += "\n%s  %d" % [grenade.to_upper() if not grenade.is_empty() else "GRENADES LOCKED", charges]
 	_progress.text = text

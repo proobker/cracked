@@ -71,7 +71,9 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 20)
 	_body.add_child(row)
 	var abyss := _button(row, "ENTER THE ABYSS", &"abyss", MAGENTA)
-	_button(row, "MENU", &"menu", CYAN)
+	abyss.focus_mode = Control.FOCUS_NONE
+	var menu_btn := _button(row, "MENU", &"menu", CYAN)
+	menu_btn.focus_mode = Control.FOCUS_NONE
 
 	# Entrance: badge scales up from nothing, title slams in, the rest fades.
 	_badge.pivot_offset = _badge.custom_minimum_size / 2.0
@@ -85,7 +87,6 @@ func _ready() -> void:
 	t.tween_property(title_holder, "modulate:a", 1.0, 0.25)
 	t.parallel().tween_method(_split, 18.0, 3.0, 0.5).set_ease(Tween.EASE_OUT)
 	t.tween_property(_body, "modulate:a", 1.0, 0.6)
-	t.tween_callback(abyss.grab_focus)
 	Audio.play(&"win")
 
 
