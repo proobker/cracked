@@ -22,7 +22,7 @@ static func hit(enemy: Enemy, amount: float, shape: int, source: StringName, ori
 
 static func explode(world: Node3D, at: Vector3, source: StringName, player: Player, effects: Dictionary, radius := 5.0, damage := 110.0) -> void:
 	radius *= 1.0 + 0.08 * float(effects.get("blast_radius", 0))
-	ShotFx.impact(world, at, Vector3.UP, Color(1.0, 0.5, 0.1), true)
+	ShotFx.blast(world, at, Ordnance.color_of(source), radius)
 	Audio.play_at(&"shot_shotgun", at)
 	for node in world.get_tree().get_nodes_in_group("enemy"):
 		var enemy := node as Enemy
@@ -35,6 +35,9 @@ static func explode(world: Node3D, at: Vector3, source: StringName, player: Play
 			enemy.apply_emp(2.0 * (1.0 + 0.2 * float(effects.get("emp_duration", 0))), float(effects.get("shield_break", 0)))
 		else:
 			hit(enemy, damage * lerpf(1.0, 0.2, distance / radius), -1, source, at, player, effects, 0.1 * float(effects.get("blast_stagger", 0)))
+	if is_instance_valid(player):
+		# Felt well past the damage radius: the shake says how close it was.
+		player.add_trauma(0.55 * clampf(1.0 - at.distance_to(player.global_position) / (radius * 3.0), 0.0, 1.0))
 	if source != &"emp" and is_instance_valid(player):
 		var center := player.global_position + Vector3.UP
 		var distance := at.distance_to(center)
