@@ -27,27 +27,30 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 	var bg := ColorRect.new()
-	bg.color = Color(0.03, 0.0, 0.08, 0.92)
+	bg.color = Color(0.02, 0.03, 0.06, 0.94)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	# Same frame and header as the Weapons and Skills panels.
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size.x = 760
+	var frame_style := UiTheme.box(UiTheme.PANEL, Color(0.18, 0.32, 0.48, 0.8), 2)
+	frame_style.set_content_margin_all(18)
+	frame.add_theme_stylebox_override("panel", frame_style)
+	center.add_child(frame)
+
 	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 10)
-	box.anchor_left = 0.5
-	box.anchor_right = 0.5
-	box.anchor_top = 0.0
-	box.anchor_bottom = 1.0
-	box.offset_left = -360
-	box.offset_right = 360
-	add_child(box)
+	box.add_theme_constant_override("separation", 4)
+	frame.add_child(box)
 
 	var title := Label.new()
 	title.text = "SETTINGS"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 48)
-	title.add_theme_color_override("font_color", Color(0.2, 0.9, 1.0))
+	title.add_theme_font_size_override("font_size", 16)
 	box.add_child(title)
+	box.add_child(HSeparator.new())
 
 	for row: Array in ROWS:
 		var key: String = row[0]
@@ -56,8 +59,8 @@ func _ready() -> void:
 		line.add_theme_constant_override("separation", 16)
 		var name_label := Label.new()
 		name_label.text = row[1]
-		name_label.custom_minimum_size.x = 260
-		name_label.add_theme_font_size_override("font_size", 22)
+		name_label.custom_minimum_size.x = 240
+		name_label.add_theme_font_size_override("font_size", 18)
 		line.add_child(name_label)
 		var slider := HSlider.new()
 		slider.min_value = range_[0]
@@ -65,38 +68,41 @@ func _ready() -> void:
 		slider.step = row[2]
 		slider.value = Tuning.get(key)
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slider.custom_minimum_size.y = 44
+		slider.custom_minimum_size.y = 48
 		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(slider)
 		var value_label := Label.new()
 		value_label.custom_minimum_size.x = 80
 		value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		value_label.add_theme_font_size_override("font_size", 22)
+		value_label.add_theme_font_size_override("font_size", 18)
 		line.add_child(value_label)
 		_values[key] = value_label
 		slider.value_changed.connect(_on_changed.bind(key))
 		_show_value(key)
 		box.add_child(line)
 
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_END
+	buttons.add_theme_constant_override("separation", 12)
+	box.add_child(HSeparator.new())
+	box.add_child(buttons)
 	# Touch devices, plus debug builds so the editor can be tried with a mouse.
 	if DisplayServer.is_touchscreen_available() or OS.is_debug_build():
 		var layout := Button.new()
 		layout.text = "CONTROL LAYOUT"
-		layout.custom_minimum_size = Vector2(300, 60)
-		layout.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		layout.custom_minimum_size = Vector2(220, 56)
 		layout.focus_mode = Control.FOCUS_NONE
-		layout.add_theme_font_size_override("font_size", 24)
+		layout.add_theme_font_size_override("font_size", 18)
 		layout.pressed.connect(_open_layout)
-		box.add_child(layout)
+		buttons.add_child(layout)
 
 	var back := Button.new()
 	back.text = "BACK"
-	back.custom_minimum_size = Vector2(240, 72)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.custom_minimum_size = Vector2(160, 56)
 	back.focus_mode = Control.FOCUS_NONE
-	back.add_theme_font_size_override("font_size", 28)
+	back.add_theme_font_size_override("font_size", 18)
 	back.pressed.connect(close)
-	box.add_child(back)
+	buttons.add_child(back)
 
 	_layout = TouchLayoutEditor.new()
 	_layout.visible = false

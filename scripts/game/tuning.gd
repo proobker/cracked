@@ -82,6 +82,7 @@ var _sharpen: CanvasLayer
 
 
 func _ready() -> void:
+	UiTheme.install() # first autoload, so it runs before any UI is built
 	if OS.has_feature("mobile"):
 		# 0.7 of a 2400x1080 phone; bigger screens (tablets) render no more
 		# pixels than that by default, since their GPUs are rarely faster.

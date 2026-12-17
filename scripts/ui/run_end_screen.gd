@@ -6,12 +6,12 @@ extends Control
 
 signal action(id: StringName)
 
-const GOLD := Color(1.0, 0.82, 0.22)
-const CYAN := Color(0.2, 0.9, 1.0)
-const MAGENTA := Color(1.0, 0.2, 0.65)
-const CRIMSON := Color(1.0, 0.22, 0.32)
-const PANEL_DARK := Color(0.04, 0.06, 0.11, 0.94)
-const CARD_BG := Color(0.07, 0.1, 0.16, 0.95)
+const GOLD := UiTheme.GOLD
+const CYAN := UiTheme.CYAN
+const MAGENTA := UiTheme.MAGENTA
+const CRIMSON := UiTheme.RED
+const PANEL_DARK := UiTheme.PANEL
+const CARD_BG := UiTheme.CARD
 
 
 class _Backdrop extends Control:

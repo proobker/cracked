@@ -5,9 +5,9 @@ extends Control
 
 signal closed
 
-const CYAN := Color(0.2, 0.9, 1.0)
-const GOLD := Color(1.0, 0.8, 0.2)
-const PANEL_BG := Color(0.04, 0.06, 0.1, 0.92)
+const CYAN := UiTheme.CYAN
+const GOLD := UiTheme.GOLD
+const PANEL_BG := UiTheme.PANEL
 const BTN_BG := Color(0.08, 0.12, 0.18, 0.9)
 const BTN_ACTIVE := Color(0.12, 0.35, 0.45, 0.98)
 
@@ -52,7 +52,7 @@ func _ready() -> void:
 	top_bar.add_child(back_btn)
 	
 	var title := Label.new()
-	title.text = "HERO CUSTOMIZATION"
+	title.text = "HEROES"
 	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", CYAN)
 	top_bar.add_child(title)
@@ -193,7 +193,9 @@ func _build_options() -> void:
 					btn.add_theme_color_override("font_color", CYAN)
 					btn.text = "✓ " + cinfo.name
 				else:
-					btn.add_theme_color_override("font_color", cinfo.color)
+					var c: Color = cinfo.color
+					# Dark swatches (Stealth Shadow) vanish on the dark button.
+					btn.add_theme_color_override("font_color", c.lightened(0.5) if c.get_luminance() < 0.15 else c)
 				btn.pressed.connect(func() -> void:
 					bean.set_color(id)
 					_build_options())

@@ -21,7 +21,7 @@ const DUST := 420
 ## Pixels per world unit when looking at one star.
 const CLOSE := 0.8
 const PICK_RADIUS := 46.0
-const BOSS := Color(1.0, 0.2, 0.65)
+const BOSS := UiTheme.MAGENTA
 
 static var _stars: Array[Vector2] = []
 static var _dust: PackedVector2Array

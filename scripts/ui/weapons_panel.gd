@@ -13,17 +13,17 @@ extends Control
 signal closed
 signal practice_requested
 
-const GOLD := Color(1.0, 0.82, 0.22)
+const GOLD := UiTheme.GOLD
 const GOLD_MUTED := Color(0.85, 0.68, 0.18)
-const CYAN := Color(0.2, 0.9, 1.0)
-const WARNING_RED := Color(1.0, 0.35, 0.25)
-const PANEL_DARK := Color(0.04, 0.06, 0.1, 0.95)
-const CARD_BG := Color(0.08, 0.11, 0.16, 0.92)
-const CARD_HOVER := Color(0.14, 0.18, 0.26, 0.95)
+const CYAN := UiTheme.CYAN
+const WARNING_RED := UiTheme.RED
+const PANEL_DARK := UiTheme.PANEL
+const CARD_BG := UiTheme.CARD
+const CARD_HOVER := UiTheme.CARD_HOVER
 const CARD_EQUIPPED := Color(0.12, 0.16, 0.24, 0.98)
-const BORDER_DEFAULT := Color(0.2, 0.25, 0.32, 0.75)
+const BORDER_DEFAULT := UiTheme.BORDER
 const BORDER_EQUIPPED := Color(1.0, 0.82, 0.25, 0.95)
-const BORDER_SELECTED := Color(0.2, 0.9, 1.0, 1.0)
+const BORDER_SELECTED := UiTheme.CYAN
 
 const WEAPONS_COLUMNS := [
 	# Column 1: Light / Starter
@@ -155,7 +155,7 @@ func _build_header(parent: VBoxContainer) -> void:
 	top_row.add_child(icon_badge)
 	
 	_banner_label = Label.new()
-	_banner_label.text = "TACTICAL ARSENAL // LOADOUT MATRIX"
+	_banner_label.text = "WEAPONS"
 	_banner_label.add_theme_font_size_override("font_size", 16)
 	_banner_label.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
 	top_row.add_child(_banner_label)
@@ -269,12 +269,6 @@ func _build_slots_column(parent: HBoxContainer) -> void:
 	
 	_grenade_slot_card = _create_grenade_slot_card()
 	slot_vbox.add_child(_grenade_slot_card)
-	
-	var slot_footer := Label.new()
-	slot_footer.text = "1. Touch slot on left\n2. Touch weapon on right"
-	slot_footer.add_theme_font_size_override("font_size", 11)
-	slot_footer.modulate = Color(1, 1, 1, 0.6)
-	slot_vbox.add_child(slot_footer)
 
 
 func _create_slot_card(slot_idx: int, title: String) -> PanelContainer:

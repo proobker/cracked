@@ -8,13 +8,13 @@ extends Control
 
 signal closed
 
-const GOLD := Color(1.0, 0.82, 0.22)
-const CYAN := Color(0.2, 0.9, 1.0)
-const WARNING_RED := Color(1.0, 0.35, 0.25)
-const PANEL_DARK := Color(0.04, 0.06, 0.1, 0.95)
-const CARD_BG := Color(0.08, 0.11, 0.16, 0.92)
-const BORDER_DEFAULT := Color(0.2, 0.25, 0.32, 0.75)
-const BORDER_SELECTED := Color(0.2, 0.9, 1.0, 1.0)
+const GOLD := UiTheme.GOLD
+const CYAN := UiTheme.CYAN
+const WARNING_RED := UiTheme.RED
+const PANEL_DARK := UiTheme.PANEL
+const CARD_BG := UiTheme.CARD
+const BORDER_DEFAULT := UiTheme.BORDER
+const BORDER_SELECTED := UiTheme.CYAN
 
 const Armory = preload("res://scripts/ui/armory.gd")
 
@@ -123,7 +123,7 @@ func _build_header(parent: VBoxContainer) -> void:
 	header.add_child(icon_badge)
 	
 	var title_lbl := Label.new()
-	title_lbl.text = "CYBERNETIC MATRIX // SKILLS & PASSIVES"
+	title_lbl.text = "SKILLS"
 	title_lbl.add_theme_font_size_override("font_size", 16)
 	title_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
 	header.add_child(title_lbl)

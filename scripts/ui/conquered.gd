@@ -6,8 +6,8 @@ extends Control
 signal action(id: StringName)
 
 const BADGE := preload("res://assets/ui/galaxy_conquered.svg")
-const CYAN := Color(0.1, 0.9, 1.0)
-const MAGENTA := Color(1.0, 0.2, 0.65)
+const CYAN := UiTheme.CYAN
+const MAGENTA := UiTheme.MAGENTA
 
 ## One line under the title, set before this enters the tree.
 var stats := ""

@@ -9,8 +9,8 @@ signal chosen(level: int)
 signal closed
 signal armory_requested
 
-const CLEARED := Color(0.2, 0.9, 1.0)
-const BOSS := Color(1.0, 0.2, 0.65)
+const CLEARED := UiTheme.CYAN
+const BOSS := UiTheme.MAGENTA
 
 ## Set by a cleared run's NEXT: the map opens on this star, flies to
 ## Game.level and starts it.

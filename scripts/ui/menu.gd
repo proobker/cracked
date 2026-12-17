@@ -10,10 +10,10 @@ extends Node3D
 ## - Top-right Resource indicators with coins (pure count), clears/stars, wave record, and settings.
 ## - Bottom Navigation Bar: HEROES, WEAPONS (Arsenal Loadout), SKILLS, PRACTICE, and CAMPAIGN DEPLOY.
 
-const GOLD := Color(1.0, 0.82, 0.2)
-const CYAN := Color(0.2, 0.9, 1.0)
-const MAGENTA := Color(1.0, 0.2, 0.65)
-const PANEL_DARK := Color(0.03, 0.04, 0.08, 0.88)
+const GOLD := UiTheme.GOLD
+const CYAN := UiTheme.CYAN
+const MAGENTA := UiTheme.MAGENTA
+const PANEL_DARK := UiTheme.PANEL
 const ACCENT_BLUE := Color(0.12, 0.25, 0.42, 0.95)
 
 const BeanHero = preload("res://scripts/player/bean_hero.gd")

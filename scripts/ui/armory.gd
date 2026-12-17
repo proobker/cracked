@@ -30,8 +30,8 @@ var _slots: Array[OptionButton] = []
 var _grenade: OptionButton
 var _preview: Button
 var _updating := false
-const GOLD := Color(1.0, 0.8, 0.3)
-const CYAN := Color(0.3, 0.95, 1.0)
+const GOLD := UiTheme.GOLD
+const CYAN := UiTheme.CYAN
 
 ## A row of dots: filled up to `value` of `total`. Ranks and skill slots.
 class Pips extends Control:
