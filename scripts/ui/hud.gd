@@ -26,7 +26,7 @@ var _hurt: ColorRect
 var _overlay: ColorRect
 var _overlay_title: Label
 var _overlay_body: Label
-var _overlay_buttons: HBoxContainer
+var _overlay_buttons: VBoxContainer
 var _combo_flash := 0.0
 ## Debug builds only: frame rate and draw calls, refreshed twice a second.
 var _perf: Label
@@ -215,12 +215,18 @@ func show_overlay(title: String, body: String, buttons: Array) -> void:
 	_overlay_body.text = body
 	for child in _overlay_buttons.get_children():
 		child.queue_free()
+	_overlay_body.visible = not body.is_empty()
 	for pair: Array in buttons:
 		var b := Button.new()
 		b.text = pair[1]
-		b.custom_minimum_size = Vector2(220, 72)
+		b.custom_minimum_size = Vector2(0, 60)
 		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 28)
+		b.add_theme_font_size_override("font_size", 20)
+		if _overlay_buttons.get_child_count() == 0:
+			# The first button is the one most players want: make it the bright one.
+			b.add_theme_stylebox_override("normal", UiTheme.box(Color(0.05, 0.2, 0.26, 0.98), UiTheme.CYAN, 2, 8))
+			b.add_theme_stylebox_override("hover", UiTheme.box(Color(0.08, 0.28, 0.36, 0.98), Color.WHITE, 2, 8))
+			b.add_theme_color_override("font_color", UiTheme.CYAN)
 		var id: StringName = pair[0]
 		b.pressed.connect(func() -> void:
 			Audio.play(&"ui_click")
@@ -239,27 +245,42 @@ func is_overlay_visible() -> bool:
 
 func _build_overlay() -> void:
 	_overlay = ColorRect.new()
-	_overlay.color = Color(0.03, 0.0, 0.08, 0.85)
+	_overlay.color = Color(0.02, 0.03, 0.06, 0.82)
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay.visible = false
 	add_child(_overlay)
 
-	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 24)
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.add_child(box)
+	# The same glowing card as the level-cleared and death screens.
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_overlay.add_child(center)
+	var card := PanelContainer.new()
+	card.custom_minimum_size.x = 400
+	var style := UiTheme.box(UiTheme.PANEL, Color(UiTheme.CYAN, 0.7), 2, 12)
+	style.shadow_color = Color(UiTheme.CYAN, 0.22)
+	style.shadow_size = 18
+	style.set_content_margin_all(28)
+	card.add_theme_stylebox_override("panel", style)
+	center.add_child(card)
 
-	_overlay_title = _label(64, HORIZONTAL_ALIGNMENT_CENTER)
-	_overlay_title.add_theme_color_override("font_color", Color(1.0, 0.2, 0.65))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	card.add_child(box)
+
+	_overlay_title = _label(40, HORIZONTAL_ALIGNMENT_CENTER)
+	_overlay_title.add_theme_color_override("font_color", Color.WHITE)
+	_overlay_title.add_theme_color_override("font_outline_color", Color(UiTheme.CYAN, 0.45))
 	box.add_child(_overlay_title)
-	_overlay_body = _label(28, HORIZONTAL_ALIGNMENT_CENTER)
+	_overlay_body = _label(15, HORIZONTAL_ALIGNMENT_CENTER)
+	_overlay_body.add_theme_color_override("font_color", UiTheme.CYAN)
+	_overlay_body.add_theme_constant_override("outline_size", 0)
 	_overlay_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_overlay_body.custom_minimum_size.x = 344
 	box.add_child(_overlay_body)
-	_overlay_buttons = HBoxContainer.new()
-	_overlay_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	_overlay_buttons.add_theme_constant_override("separation", 28)
+	box.add_child(HSeparator.new())
+	_overlay_buttons = VBoxContainer.new()
+	_overlay_buttons.add_theme_constant_override("separation", 10)
 	box.add_child(_overlay_buttons)
 
 

@@ -174,7 +174,11 @@ func _set_paused(paused: bool) -> void:
 	if OS.has_feature("mobile"):
 		Input.set_emulate_mouse_from_touch(paused)
 	if paused:
-		_hud.show_overlay("PAUSED", "", [
+		var where := "PRACTICE RANGE"
+		if mode == Mode.RUN:
+			where = Levels.name_for(level).to_upper() + ("  ·  WAVE %d" % maxi(_director.wave, 1) if Levels.is_endless(level) \
+				else "  ·  ROOM %d / %d" % [_run.room_index + 1, _run.room_count()])
+		_hud.show_overlay("PAUSED", where, [
 			[&"resume", "RESUME"], [&"settings", "SETTINGS"], [&"restart", "RESTART"], [&"menu", "MENU"],
 		])
 	else:
