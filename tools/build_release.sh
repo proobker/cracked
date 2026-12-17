@@ -39,6 +39,9 @@ keytool -list -keystore "$KEYSTORE" -alias "$KEY_ALIAS" -storepass "$PASS" >/dev
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH; GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$(cygpath -m "$KEYSTORE")"
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$KEY_ALIAS"
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$PASS"
+# A Gradle daemon outlives the export and holds Godot's output pipe open, so
+# `| tail` below never sees EOF and the script hangs after the first export.
+export GRADLE_OPTS="${GRADLE_OPTS:-} -Dorg.gradle.daemon=false"
 
 mkdir -p build
 VERSION="$(grep -m1 '^version/name=' export_presets.cfg | cut -d'"' -f2)"
@@ -51,7 +54,7 @@ echo "Building $APK_PATH ..."
 [[ -f "$AAB_PATH" && -f "$APK_PATH" ]] || { echo "Export failed; see above."; exit 1; }
 
 ls -la "$AAB_PATH" "$APK_PATH"
-echo "Done. Upload $AAB_PATH to Play (Internal testing)."
+echo "Done. Upload $AAB_PATH in Play Console (Production, or Internal testing first)."
 echo "Publish both for the website download buttons:"
 echo "  gh release create v$VERSION $APK_PATH $AAB_PATH --prerelease --title \"Cracked $VERSION\" --notes \"Test build\""
 echo "  (or, for an existing release: gh release upload v$VERSION $APK_PATH $AAB_PATH --clobber)"
