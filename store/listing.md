@@ -39,7 +39,14 @@ No ads. No in-app purchases. Just you, your guns and a galaxy of robots.
 - Feature graphic: feature_graphic.png
 - Phone screenshots (1920x1080, in this order): screenshot_galaxy, screenshot_level_03, 10, 27, 45, 63, screenshot_crown, screenshot_armory, screenshot_conquered
 
-## What's new in 1.1.0 (500 max)
+## What's new in 1.3.0 (500 max)
+A cleaner, sharper Cracked.
+NEW: grenades you can see: real models, a flash and shockwave on every blast, and fire that burns on the floor.
+NEW: redesigned touch controls with icons, a glowing joystick and a grenade counter.
+NEW: animated victory and defeat screens.
+Every menu now shares one neon look. Pause shows where you are in the run, and Settings is easier to read.
+
+## What's new in 1.1.0 (previous)
 The level select is now a galaxy. Every level is a named star; fly between them and find out how far it goes.
 NEW: the Armory. Earn coins and XP, unlock six new guns and three grenades, and grow a huge skill tree.
 NEW: The Crown, a final level at the galaxy's core with 25 waves of bosses, and The Abyss, an endless mode for after.

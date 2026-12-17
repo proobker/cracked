@@ -8,9 +8,11 @@ links code guides in their respective folders.
 
 ## Status
 
-**v1 is built and publication is underway.** The supplied Play Console record
-lists **1.0.1 / code 2** as Active on 19 October 2026; the release track and
-public availability are unspecified. See [release.md](release.md).
+**Current build: 1.3.0 / code 7**, prepared for the Play Store Production
+track on 17 December 2026 (unified UI theme, grenade models and blast effects,
+redesigned touch controls, new pause screen). The last Play Console record
+supplied lists **1.0.1 / code 2** as Active on 19 October 2026; upload status
+of 1.1.x and 1.2.2 was not recorded. See [release.md](release.md).
 
 The campaign is generated: each level is a chain of one to four
 rectangular rooms, each level in its own colour theme, each room in one of
@@ -191,8 +193,23 @@ bash tools/deploy_site.sh     # publishes site/ (and the builds) to gh-pages
 
 The site at <https://cracked.rabidahal.com.np> (home, privacy policy, terms)
 lives in `site/` and is served by GitHub Pages from the `gh-pages` branch;
-Cloudflare has a DNS-only CNAME `cracked` → `proobker.github.io`. Upload
-the generated `build/cracked-<version>.aab` to Play (Internal testing). Store screenshots come from
+Cloudflare has a DNS-only CNAME `cracked` → `proobker.github.io`.
+
+### Shipping to Play Store production
+
+1. Bump `config/version` in `project.godot` and `version/name` + `version/code`
+   in **both** presets in `export_presets.cfg`. The code must be higher than
+   any code ever uploaded, including to test tracks.
+2. Run the checks (`rtk python tools/check_game.py res://tests/<check>.tscn`),
+   then `bash tools/build_release.sh`. It writes `build/cracked-<version>.aab`
+   (for Play) and `.apk` (for the website), signed with the upload key.
+3. Play Console → Test and release → **Production** → Create new release.
+   Upload the `.aab`, paste "What's new" from [store/listing.md](store/listing.md),
+   and start a staged rollout (e.g. 20%) before going to 100%.
+   Optionally ship to Internal testing first and install from Play on a phone.
+4. Record the upload, track and rollout in [release.md](release.md).
+
+Store screenshots come from
 `godot --path . --resolution 1920x1080 res://tests/capture_store.tscn` (saved to
 `store/screenshots/`).
 

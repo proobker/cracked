@@ -7,6 +7,8 @@ Package: `com.cracked.pro`. Last Play Console update supplied by the owner:
 
 | Version | Code | Artifact | Uploaded (Console display) | Observed status |
 |---|---:|---|---|---|
+| 1.3.0 | 7 | App bundle | Prepared 17 Dec 2026 | Built release AAB + APK for production; not yet uploaded |
+| 1.2.2 | 6 | App bundle | Built 1 Dec 2026 | Upload status not recorded |
 | 1.1.2 | 5 | App bundle | Prepared 29 Nov 2026 | Built release AAB; signed with upload key |
 | 1.1.1 | 4 | App bundle | Used in Play Console | Superseded |
 | 1.0.1 | 2 | App bundle | 19 Oct 2026, 10:38 | Active; track unspecified |
@@ -17,6 +19,71 @@ production availability, source commits and per-version changes were not supplie
 “Active” alone does not establish public production availability. The excerpt
 also displayed “Enhanced” and “≤ 100”; their column meanings were not supplied,
 so these are not interpreted as rollout or install counts.
+
+## 1.3.0 (code 7) — Unified look, grenade effects, new touch controls
+
+- Version name / version code: 1.3.0 / 7 (code 6 skipped over because 1.2.2's
+  upload status was not recorded; Play rejects any code that was ever uploaded).
+- Status / track / rollout: built for the Production track; not yet uploaded.
+- Source commit / tag: built from the uncommitted working tree on top of
+  `2fc009a`; commit and tag `v1.3.0` before uploading so the record has a source.
+- Build date / artifacts: 17 December 2026.
+  `build/cracked-1.3.0.aab` (63,330,552 bytes, SHA-256 `6de1da6f…bdabf8`) for Play;
+  `build/cracked-1.3.0.apk` (164,958,915 bytes, SHA-256 `36432ffc…667272`) for the website.
+- Upload date / timezone: not uploaded.
+- Changes:
+  - **One visual style everywhere.** New `scripts/ui/ui_theme.gd` holds one
+    palette and restyles Godot's default widgets (buttons, sliders, progress
+    bars, scrollbars, panels, popups) to the neon card look. Screens that had
+    their own slightly different cyan/gold/panel colours now read them from it.
+    Installed once at startup by the `Tuning` autoload.
+  - **Settings** sits in the same framed card as Weapons and Skills.
+  - **Panel titles** match the menu buttons: WEAPONS, SKILLS, HEROES.
+  - **Weapons:** removed the duplicated "touch slot / touch weapon" hint.
+  - **Heroes:** dark colour names (Stealth Shadow) are lightened so they read.
+  - **Pause screen:** a glowing card like the end-of-run screens, showing the
+    level and room (wave in endless, PRACTICE RANGE in practice), with RESUME
+    highlighted. The save-error message uses the same card.
+  - **Grenade models:** low-poly egg (frag, EMP) or canister (incendiary) with
+    a coloured band that blinks faster as the fuse runs out; they tumble in flight.
+  - **Blast animation:** coloured flash, shockwave ring out to the damage
+    radius, sparks, and camera shake by distance (to 3x the radius).
+    Incendiary leaves a flickering fire patch with rising flames. No lights,
+    textures or shadows; meshes and materials are shared, so a throw allocates
+    nothing new.
+  - **Touch controls:** round buttons with a bezel ring, accent colour (FIRE
+    red, GRENADE orange, the rest cyan), pressed state, cooldown sweep and
+    seven new icons (`assets/ui/touch_*.svg`, 128 px). Grenade shows its charge
+    count. New joystick with direction ticks, glowing knob and a sprint ring.
+  - **Control layout editor:** compact centred card, DONE highlighted, each
+    control labelled while editing.
+  - **Build script:** `tools/build_release.sh` now sets
+    `GRADLE_OPTS=-Dorg.gradle.daemon=false`. A Gradle daemon left running held
+    Godot's output pipe, so the script hung after the AAB and never built the APK
+    (likely why 1.2.2 has no APK).
+- Save compatibility / migration: no save format change.
+- Validation / device: Godot 4.7.2 `check_combat`, `check_expansion`,
+  `check_level_cleared`, `check_touch_layout` and `test_menu_integration` pass.
+  Every changed screen was checked in rendered desktop captures. AAB: `jarsigner -verify`
+  passes, upload key SHA-1 `13:C5:42:87:…:F5:F6`. APK: `apksigner verify` passes with the
+  same key; `aapt2` reports `com.cracked.pro`, versionName 1.3.0, versionCode 7.
+  Not yet tested on a phone.
+- Known issues: `check_visuals` fails (`_gamer` missing on Menu) and
+  `smoke_level` times out; both fail identically on 1.2.2 without these changes.
+  In the desktop compatibility renderer the per-instance fade on the fire
+  patch and the shockwave ring may not show; phones use the mobile renderer.
+- Approval / rollout history: none yet.
+
+## 1.2.2 (code 6) — End-of-run screens
+
+**Built 1 December 2026 as `build/cracked-1.2.2.aab`; upload status not recorded.**
+Reconstructed from commit `2fc009a`:
+
+- Animated level-cleared and death screens (`RunEndScreen`, `LevelCleared`,
+  `RunFailed`): themed backdrop, stat cards and room pips, replacing the plain
+  HUD text overlay for the end of a run.
+- Intro is skipped by tap or click only.
+- New `tests/check_level_cleared` check.
 
 ## 1.1.0 (code 3) — Galaxy, Arsenal & Skills
 
@@ -77,7 +144,8 @@ Local Android playtest, 23 October 2026: exported the working tree as
 (`emulator-5554`), and verified normal foreground launch without game errors.
 This was a debug build for manual testing, not a Play upload or release artifact.
 
-Project version and both Android presets now target **1.1.1 / code 4**. The
+Project version and both Android presets now target **1.3.0 / code 7**
+(see the 1.3.0 entry). Earlier note, kept for history: they targeted **1.1.1 / code 4**. The
 release build script created `build/cracked-1.1.1.aab` and
 `build/cracked-1.1.1.apk` on 10 November 2026. These are prepared artifacts,
 not an upload; the previous recorded Play Console version remains 1.0.1 / code 2.
