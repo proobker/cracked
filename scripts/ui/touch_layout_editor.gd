@@ -16,7 +16,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 	var bg := ColorRect.new()
-	bg.color = Color(0.03, 0.0, 0.08, 0.97)
+	bg.color = Color(0.02, 0.03, 0.06, 0.97)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
@@ -25,21 +25,32 @@ func _ready() -> void:
 	_controls.editing = true
 	add_child(_controls)
 
+	# A small card in the middle, clear of where the controls sit.
+	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := UiTheme.box(UiTheme.PANEL, Color(UiTheme.CYAN, 0.6), 2, 12)
+	style.set_content_margin_all(20)
+	card.add_theme_stylebox_override("panel", style)
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(card)
 	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", 12)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	add_child(box)
+	card.add_child(box)
 
 	var title := Label.new()
-	title.text = "DRAG A CONTROL TO MOVE IT"
+	title.text = "CONTROL LAYOUT"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", Color(0.2, 0.9, 1.0))
+	title.add_theme_font_size_override("font_size", 20)
 	box.add_child(title)
+	var hint := Label.new()
+	hint.text = "Drag any control to move it"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 14)
+	hint.add_theme_color_override("font_color", UiTheme.CYAN)
+	box.add_child(hint)
 
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -48,7 +59,10 @@ func _ready() -> void:
 	box.add_child(row)
 	_button(row, "RESET", reset)
 	_button(row, "CANCEL", cancel)
-	_button(row, "DONE", done)
+	var done_button := _button(row, "DONE", done)
+	done_button.add_theme_stylebox_override("normal", UiTheme.box(Color(0.05, 0.2, 0.26, 0.98), UiTheme.CYAN, 2, 8))
+	done_button.add_theme_stylebox_override("hover", UiTheme.box(Color(0.08, 0.28, 0.36, 0.98), Color.WHITE, 2, 8))
+	done_button.add_theme_color_override("font_color", UiTheme.CYAN)
 
 
 func open() -> void:
@@ -84,9 +98,9 @@ func _close() -> void:
 func _button(parent: Control, text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(170, 64)
+	b.custom_minimum_size = Vector2(130, 56)
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 24)
+	b.add_theme_font_size_override("font_size", 18)
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b

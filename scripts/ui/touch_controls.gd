@@ -15,16 +15,18 @@ const STICK_HOME := Vector2(180, -170)
 ## "pause", which is offset from the top center. Tuning.touch_layout
 ## overrides any of them, and the stick ("stick"), with a spot the player chose.
 var _buttons: Array[Dictionary] = [
-	{"action": &"grenade", "label": "G", "offset": Vector2(-410, -180), "r": 36.0},
-	{"action": &"fire", "label": "FIRE", "offset": Vector2(-170, -200), "r": 72.0},
-	{"action": &"jump", "label": "JUMP", "offset": Vector2(-80, -86), "r": 48.0},
-	{"action": &"crouch", "label": "SLIDE", "offset": Vector2(-205, -66), "r": 44.0},
-	{"action": &"dash", "label": "DASH", "offset": Vector2(-310, -96), "r": 44.0},
-	{"action": &"reload", "label": "R", "offset": Vector2(-78, -320), "r": 36.0},
-	{"action": &"swap", "label": "SWAP", "offset": Vector2(-178, -345), "r": 38.0},
-	{"action": &"scope", "label": "SCOPE", "offset": Vector2(-300, -252), "r": 38.0},
-	{"action": &"pause", "label": "II", "offset": Vector2(0, 92), "r": 30.0, "top": true},
+	{"action": &"grenade", "label": "GRENADE", "icon": "gun_frag", "offset": Vector2(-410, -180), "r": 36.0},
+	{"action": &"fire", "label": "FIRE", "icon": "touch_fire", "offset": Vector2(-170, -200), "r": 72.0},
+	{"action": &"jump", "label": "JUMP", "icon": "touch_jump", "offset": Vector2(-80, -86), "r": 48.0},
+	{"action": &"crouch", "label": "SLIDE", "icon": "touch_slide", "offset": Vector2(-205, -66), "r": 44.0},
+	{"action": &"dash", "label": "DASH", "icon": "touch_dash", "offset": Vector2(-310, -96), "r": 44.0},
+	{"action": &"reload", "label": "RELOAD", "icon": "touch_reload", "offset": Vector2(-78, -320), "r": 36.0},
+	{"action": &"swap", "label": "SWAP", "icon": "touch_swap", "offset": Vector2(-178, -345), "r": 38.0},
+	{"action": &"scope", "label": "SCOPE", "icon": "touch_scope", "offset": Vector2(-300, -252), "r": 38.0},
+	{"action": &"pause", "label": "PAUSE", "icon": "", "offset": Vector2(0, 92), "r": 30.0, "top": true},
 ]
+## Ring colour per button: the trigger stands out, throwables match their blast.
+const ACCENTS := {&"fire": Color(1.0, 0.3, 0.38), &"grenade": Color(1.0, 0.55, 0.15)}
 
 ## Optional: lets buttons show when they are unavailable.
 var player: Player
@@ -258,37 +260,78 @@ func _draw() -> void:
 	var alpha: float = maxf(Tuning.touch_opacity, 0.6) if editing else Tuning.touch_opacity
 	var font := ThemeDB.fallback_font
 	for b in _buttons:
-		var c := _center(b)
-		var r: float = float(b["r"]) * _scale()
-		var held: bool = _is_action_held(b["action"]) or _dragging == b["action"]
-		var ready := _ready_fraction(b["action"])
-		var ring := Color(0.3, 0.95, 1.0, alpha * (1.0 if ready >= 1.0 else 0.35))
-		draw_circle(c, r, Color(1, 1, 1, alpha * (0.5 if held else 0.18)))
-		draw_arc(c, r, 0.0, TAU, 48, ring, 3.0)
-		if ready < 1.0 and ready > 0.0:
-			draw_arc(c, r, -PI / 2.0, -PI / 2.0 + TAU * ready, 48, Color(0.3, 0.95, 1.0, alpha), 3.0)
-		var label: String = b["label"]
-		var font_size := roundi(18 * minf(_scale(), 1.0))
-		var text_size := font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)
-		draw_string(font, c + Vector2(-text_size.x / 2.0, font_size / 3.0), label,
-			HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, Color(1, 1, 1, alpha * 1.6))
+		_draw_button(b, alpha, font)
+	_draw_stick(alpha, font)
 
+
+## A glassy disc: dark fill so it reads on any wall, a bezel ring in the
+## button's accent, a cooldown sweep, and a white icon. Pressed sinks and fills.
+func _draw_button(b: Dictionary, alpha: float, font: Font) -> void:
+	var action: StringName = b["action"]
+	var c := _center(b)
+	var r: float = float(b["r"]) * _scale()
+	var held: bool = _is_action_held(action) or _dragging == action
+	var ready := _ready_fraction(action)
+	var accent: Color = ACCENTS.get(action, UiTheme.CYAN)
+	var live := ready >= 1.0
+	if held:
+		r *= 0.94
+	draw_circle(c, r, Color(0.02, 0.04, 0.09, minf(alpha * 1.3, 0.85)))
+	draw_circle(c, r, Color(accent, alpha * (0.45 if held else 0.1)))
+	draw_arc(c, r * 0.8, 0.0, TAU, 40, Color(1, 1, 1, alpha * 0.12), 1.5, true)
+	draw_arc(c, r, 0.0, TAU, 48, Color(Color.WHITE if held else accent, alpha * (1.6 if live else 0.5)), 3.0, true)
+	if ready > 0.0 and ready < 1.0:
+		draw_arc(c, r, -PI / 2.0, -PI / 2.0 + TAU * ready, 48, Color(accent, minf(alpha * 2.0, 1.0)), 4.0, true)
+	var ink := Color(1, 1, 1, minf(alpha * (2.2 if live else 0.9), 1.0))
+	var icon: String = b["icon"]
+	if icon.is_empty():
+		# Pause: two bars, no texture needed.
+		var bar := Vector2(r * 0.18, r * 0.75)
+		draw_rect(Rect2(c + Vector2(-r * 0.32, -bar.y / 2.0), bar), ink)
+		draw_rect(Rect2(c + Vector2(r * 0.14, -bar.y / 2.0), bar), ink)
+	else:
+		var side: float = r * {&"fire": 1.0, &"grenade": 1.35}.get(action, 1.1)
+		draw_texture_rect(UiIcons.texture(icon), Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), false, ink)
+	if action == &"grenade" and player:
+		# Charges left, as a badge on the rim.
+		var at := c + Vector2(r * 0.72, -r * 0.72)
+		var badge := maxf(11.0, r * 0.34)
+		draw_circle(at, badge, Color(accent, minf(alpha * 2.0, 1.0)))
+		_text(font, at, str(player.grenades), roundi(badge * 1.2), Color(0.02, 0.04, 0.09))
+	if editing:
+		_text(font, c + Vector2(0, r + 16), String(b["label"]), 13, Color(1, 1, 1, 0.85))
+
+
+func _draw_stick(alpha: float, font: Font) -> void:
 	# The stick always sits at home; only the knob moves.
 	var radius := STICK_RADIUS * _scale()
 	var home := _stick_home()
 	var held := _stick_finger != -1
 	if editing:
-		# Brighter than in play, so every control is easy to find and grab.
 		alpha = maxf(alpha, 0.6)
-		var moving := _dragging == &"stick"
-		draw_circle(home, radius, Color(1, 1, 1, alpha * (0.3 if moving else 0.14)))
-		draw_arc(home, radius, 0.0, TAU, 48, Color(1, 1, 1, alpha), 3.0)
-		var font_size := roundi(18 * minf(_scale(), 1.0))
-		var text_size := font.get_string_size("MOVE", HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)
-		draw_string(font, home + Vector2(-text_size.x / 2.0, font_size / 3.0), "MOVE", HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, Color(1, 1, 1, alpha * 1.6))
-		return
-	draw_circle(home, radius, Color(1, 1, 1, alpha * (0.14 if held else 0.08)))
-	draw_arc(home, radius, 0.0, TAU, 48, Color(1, 1, 1, alpha * (1.0 if held else 0.5)), 3.0 if held else 2.0)
-	if held:
-		draw_arc(home, radius * SPRINT_RING, 0.0, TAU, 48, Color(1, 0.8, 0.2, alpha * 0.6), 2.0)
-	draw_circle(_stick_knob if held else home, radius * 0.4, Color(1, 1, 1, alpha * (1.0 if held else 0.45)))
+		held = _dragging == &"stick"
+	draw_circle(home, radius, Color(0.02, 0.04, 0.09, minf(alpha * 1.1, 0.75)))
+	draw_arc(home, radius, 0.0, TAU, 56, Color(UiTheme.CYAN, alpha * (1.6 if held else 0.9)), 3.0, true)
+	draw_arc(home, radius * 0.62, 0.0, TAU, 40, Color(1, 1, 1, alpha * 0.12), 1.5, true)
+	# Direction ticks at the rim.
+	for i in 4:
+		var dir := Vector2.from_angle(TAU * i / 4.0)
+		var tip := home + dir * radius * 0.88
+		var side := dir.orthogonal() * radius * 0.07
+		draw_colored_polygon(PackedVector2Array([tip, tip - dir * radius * 0.1 + side, tip - dir * radius * 0.1 - side]),
+			Color(1, 1, 1, alpha * (1.2 if held else 0.7)))
+	if editing:
+		_text(font, home + Vector2(0, radius + 16), "MOVE", 13, Color(1, 1, 1, 0.85))
+	var knob := _stick_knob if held and not editing else home
+	if held and not editing:
+		var sprinting := PlayerInput.touch_sprint
+		draw_arc(home, radius * SPRINT_RING, 0.0, TAU, 56, Color(UiTheme.GOLD, alpha * (1.8 if sprinting else 0.6)), 3.0 if sprinting else 2.0, true)
+	var kr := radius * 0.4
+	draw_circle(knob, kr, Color(UiTheme.CYAN, minf(alpha * (1.0 if held else 0.45), 0.9)))
+	draw_circle(knob, kr * 0.72, Color(1, 1, 1, minf(alpha * (0.5 if held else 0.25), 0.6)))
+	draw_arc(knob, kr, 0.0, TAU, 40, Color(1, 1, 1, minf(alpha * 2.0, 1.0)), 2.0, true)
+
+
+func _text(font: Font, center: Vector2, text: String, font_size: int, color: Color) -> void:
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size).x
+	draw_string(font, center + Vector2(-w / 2.0, font_size / 3.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
