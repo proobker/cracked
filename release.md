@@ -30,6 +30,10 @@ so these are not interpreted as rollout or install counts.
   Uploaded and sent for review 18 Dec 2026; Play Console showed it "in review".
   Two expected warnings: no deobfuscation file, no native debug symbols.
 - Source: tag `v1.4.0` on branch `release/1.4.0`.
+- Website: GitHub release `v1.4.0` (latest) carries `cracked.apk` / `cracked.aab`;
+  the site links `releases/latest/download/…`, so later releases need no site edit.
+- Play Games services: project published 18 Dec 2026 (category Action, feature
+  graphic added), which makes the Total Score leaderboard and sign-in public.
 - Changes:
   - **Enemy tiers.** `Levels.enemy_tier(n)`: 0 on levels 1–19, +1 every 20,
     4 from level 80 and in the finale; endless climbs one per 6 waves. Each
