@@ -87,6 +87,26 @@ func _ready() -> void:
 	await get_tree().process_frame
 	check(game_controls._center(_button(game_controls, &"fire")).is_equal_approx(saved * game_controls.size), "in-game controls use the saved layout")
 
+	# Several fingers at once: stick, fire (which also aims) and jump stay
+	# independent, and lifting one never drops what the others hold.
+	Tuning.touch_layout.clear()
+	var stick_at := game_controls._stick_home() + Vector2(40, 0)
+	var fire_at := game_controls._center(_button(game_controls, &"fire"))
+	var jump_at := game_controls._center(_button(game_controls, &"jump"))
+	game_controls._on_down(0, stick_at)
+	game_controls._on_down(1, fire_at)
+	game_controls._on_down(2, jump_at)
+	game_controls._on_drag(1, fire_at + Vector2(30, 0), Vector2(30, 0))
+	check(PlayerInput.touch_move.x > 0.0 and Input.is_action_pressed(&"fire") and Input.is_action_pressed(&"jump"), "stick, fire and jump hold together")
+	check(PlayerInput._look_accum.x > 0.0, "the fire finger aims while the stick moves")
+	game_controls._on_up(2)
+	check(not Input.is_action_pressed(&"jump") and Input.is_action_pressed(&"fire") and PlayerInput.touch_move.x > 0.0, "lifting jump keeps fire and the stick")
+	game_controls._on_up(0)
+	check(PlayerInput.touch_move == Vector2.ZERO and Input.is_action_pressed(&"fire"), "lifting the stick keeps fire")
+	game_controls._on_up(1)
+	check(not Input.is_action_pressed(&"fire"), "lifting the last finger releases fire")
+	PlayerInput.clear_touch()
+
 	# Without FSR (here, headless), a scaled-down 3D view gets the sharpening pass.
 	Tuning.render_scale = 0.7
 	Tuning.apply_graphics()
