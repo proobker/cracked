@@ -8,11 +8,11 @@ links code guides in their respective folders.
 
 ## Status
 
-**Current build: 1.3.0 / code 7**, prepared for the Play Store Production
-track on 17 December 2026 (unified UI theme, grenade models and blast effects,
-redesigned touch controls, new pause screen). The last Play Console record
-supplied lists **1.0.1 / code 2** as Active on 19 October 2026; upload status
-of 1.1.x and 1.2.2 was not recorded. See [release.md](release.md).
+**Current build: 1.4.0 / code 8**, for the Play Store Production track on
+18 December 2026 (enemy tiers and neon restyle, harder bosses with an enrage
+phase, Total Score leaderboard, plus everything from the never-uploaded 1.3.0).
+Play Console showed codes 1–6 uploaded (latest 1.2.2 / code 6) on
+18 December 2026. See [release.md](release.md).
 
 The campaign is generated: each level is a chain of one to four
 rectangular rooms, each level in its own colour theme, each room in one of

@@ -41,6 +41,15 @@ var last_hit_by := &"rifle"
 var dummy := false
 ## Set before entering the tree: the level's speed multiplier.
 var speed_scale := 1.0
+## Set before entering the tree: 0–4, how deep in the campaign the level is.
+## Each step adds health, damage and speed, a stronger rim light and, from
+## tier 2, spinning rings in the level's trim (Levels.enemy_tier).
+var tier := 0
+## Set before entering the tree: the level theme's trim colour.
+var theme_color := Color(0.1, 0.9, 1.0)
+var damage_scale := 1.0
+## Glow between hit flashes; an enraged boss burns brighter.
+var rest_glow := 1.2
 
 # Steering, set per type in _configure().
 ## How far the wander may bend the path, in radians, when far from the player.
@@ -84,13 +93,16 @@ var _model: EnemyModel
 var _glow_mats: Array[StandardMaterial3D] = []
 var _pillar: MeshInstance3D
 var _weak_shape_idx := -1
+var _rings: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
 	_configure()
 	_rng.randomize()
 	# No two alike: each one walks a little faster or slower than its type.
-	speed *= speed_scale * _rng.randf_range(0.9, 1.1)
+	speed *= speed_scale * _rng.randf_range(0.9, 1.1) * (1.0 + 0.03 * tier)
+	max_health *= 1.0 + 0.15 * tier
+	damage_scale = 1.0 + 0.08 * tier
 	_juke_cd = _rng.randf_range(juke_cooldown.x * 0.5, juke_cooldown.y)
 	_wander_target = _rng.randf_range(-wander_angle, wander_angle)
 	health = max_health
@@ -154,7 +166,9 @@ func _physics_process(delta: float) -> void:
 
 	if _flash_left > 0.0:
 		_flash_left -= delta
-		_set_glow(4.0 if _flash_left > 0.0 else 1.2)
+		_set_glow(4.0 if _flash_left > 0.0 else rest_glow)
+	for i in _rings.size():
+		_rings[i].rotate_y(delta * (1.6 if i % 2 == 0 else -2.2))
 	if dummy:
 		return
 
@@ -315,7 +329,8 @@ func _configure() -> void:
 ## placeholder capsule when there is no model.
 func _build_body(parent: Node3D) -> void:
 	if model_path != "":
-		_model = EnemyModel.create(model_path, model_scale, color)
+		_model = EnemyModel.create(model_path, model_scale, color, theme_color, tier)
+	_add_rings(parent)
 	if _model:
 		parent.add_child(_model)
 		_model.set_glow(1.2)
@@ -323,6 +338,21 @@ func _build_body(parent: Node3D) -> void:
 			_model.position.y = height - radius
 		return
 	_mesh(parent, CapsuleMesh.new(), Vector3(0, height / 2.0, 0), _glow_mat(color, 1.2))
+
+
+## Elite marks: one ring at tier 2, up to three at tier 4, tilted a little
+## and counter-spinning so a veteran reads as one from across the room.
+func _add_rings(parent: Node3D) -> void:
+	var count := tier - 1
+	var center := height - radius if flying else height * 0.55
+	for i in maxi(0, count):
+		var torus := TorusMesh.new()
+		torus.inner_radius = radius + 0.25 + 0.12 * i
+		torus.outer_radius = torus.inner_radius + 0.06
+		var ring := _mesh(parent, torus, Vector3(0.0, center + (i - (count - 1) / 2.0) * 0.4, 0.0), _glow_mat(theme_color, 2.0))
+		ring.rotation.x = 0.12 * (1 if i % 2 == 0 else -1)
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_rings.append(ring)
 
 
 ## Faces the walking direction by default. Heavies face the player instead.
@@ -411,7 +441,7 @@ func _has_line_of_sight(from: Vector3, to: Vector3) -> bool:
 
 func _fire_projectile(from: Vector3, at: Vector3, damage: float, proj_speed: float) -> void:
 	var p := Projectile.new()
-	p.damage = damage
+	p.damage = damage * damage_scale
 	p.speed = proj_speed
 	p.color = color
 	p.source = display_name

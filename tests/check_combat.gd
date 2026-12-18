@@ -126,5 +126,22 @@ func _ready() -> void:
 	await get_tree().process_frame
 	check(field.fuse == before, "pause freezes ordnance fuse")
 	get_tree().paused = false
+	# Tiers: deeper levels field tougher enemies and bosses, with elite rings.
+	check(Levels.enemy_tier(5) == 0 and Levels.enemy_tier(40) == 2 and Levels.enemy_tier(100) == 4, "enemy tier bands")
+	var bosses: Array[Boss] = []
+	for t in [0, 4]:
+		var tiered := WaveDirector.make_enemy(&"boss") as Boss
+		tiered.tier = t
+		tiered.target = player
+		tiered.position = Vector3(30 * (t + 1), 0, 0)
+		add_child(tiered)
+		bosses.append(tiered)
+	check(bosses[1].max_health > bosses[0].max_health and bosses[1].damage_scale > 1.0, "tier 4 boss is tougher")
+	check(bosses[1]._volley_bolts > bosses[0]._volley_bolts and bosses[1]._volley_interval < bosses[0]._volley_interval, "tier 4 boss volleys harder")
+	check(bosses[0]._rings.is_empty() and bosses[1]._rings.size() == 3, "elite rings by tier")
+	bosses[1]._activate()
+	bosses[1].health = bosses[1].max_health * 0.4
+	bosses[1]._act(0.016, Vector3.FORWARD)
+	check(bosses[1]._enraged and bosses[1].rest_glow > 1.2, "boss enrages below half health")
 	print("COMBAT: %d failures" % failures.size())
 	get_tree().quit(0 if failures.is_empty() else 1)

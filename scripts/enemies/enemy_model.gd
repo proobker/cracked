@@ -1,22 +1,23 @@
 class_name EnemyModel
 extends Node3D
 ## An enemy's animated robot (CC0, Quaternius Sci-Fi Essentials Kit), tinted
-## in its type's neon so it still reads against the city (§13 risk 6). It
+## in its type's neon so it still reads against the city (§13 risk 6), with
+## a rim light in the level theme's trim (shaders/enemy_neon.gdshader). It
 ## is only what you see: the hitboxes are the enemy's own shapes.
 
 ## Clips that repeat; anything else plays once and falls back to moving.
 const LOOPING := [&"Idle", &"Walk", &"Run", &"Look", &"Hanging"]
+const NEON := preload("res://shaders/enemy_neon.gdshader")
 
 var _anim: AnimationPlayer
-var _overlay: StandardMaterial3D
-var _tint: Color
+var _overlay: ShaderMaterial
 var _moving := false
 var _action_left := 0.0
 
 
 ## Returns null when the model cannot be loaded, so the caller can fall
 ## back to the placeholder.
-static func create(path: String, model_scale: float, tint: Color) -> EnemyModel:
+static func create(path: String, model_scale: float, tint: Color, rim: Color, tier: int) -> EnemyModel:
 	var scene := load(path) as PackedScene
 	if scene == null:
 		return null
@@ -25,11 +26,11 @@ static func create(path: String, model_scale: float, tint: Color) -> EnemyModel:
 	inst.scale = Vector3.ONE * model_scale
 	inst.rotation.y = PI # the models face +z; enemies face -z
 	model.add_child(inst)
-	model._tint = tint
-	model._overlay = StandardMaterial3D.new()
-	model._overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	model._overlay.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	model._overlay.albedo_color = tint * 0.3
+	model._overlay = ShaderMaterial.new()
+	model._overlay.shader = NEON
+	model._overlay.set_shader_parameter(&"tint", tint)
+	model._overlay.set_shader_parameter(&"rim_color", rim.lerp(tint, 0.35))
+	model._overlay.set_shader_parameter(&"tier", float(tier))
 	for m in inst.find_children("*", "MeshInstance3D", true, false):
 		(m as MeshInstance3D).material_overlay = model._overlay
 	var players := inst.find_children("*", "AnimationPlayer", true, false)
@@ -54,7 +55,7 @@ func _process(delta: float) -> void:
 
 ## Brightness of the neon tint; the hit flash and windups drive it.
 func set_glow(energy: float) -> void:
-	_overlay.albedo_color = _tint * (0.25 * energy)
+	_overlay.set_shader_parameter(&"glow", energy)
 
 
 ## Walk cycle or idle, unless a one-shot action is still playing.

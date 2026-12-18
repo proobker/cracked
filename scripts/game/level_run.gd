@@ -71,9 +71,12 @@ func _start_room(i: int) -> void:
 	director.min_spawn_distance = Tuning.room_spawn_distance
 	director.boss_scale = Levels.boss_scale(number())
 	director.speed_scale = Levels.speed_scale(level["modifier"])
+	director.tier = Levels.enemy_tier(number())
+	director.theme_color = level["theme"]["trim"]
 	director.endless = level.get("endless", false)
 	if director.endless:
 		director.boss_scale = 0.8
+		director.tier = 0
 	director.start()
 	room_started.emit(i, rooms.size())
 

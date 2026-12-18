@@ -14,12 +14,10 @@ signal signed_in_changed
 const PLUGIN_DIR := "res://addons/GodotPlayGameServices/scripts/"
 ## The cloud save holding Progress.
 const SAVE_NAME := "progress"
-## Configure a new board before publishing expansion scores.
-const LEADERBOARD_ID := ""
+## "Total Score" in Play Console → Play Games Services → Leaderboards.
+## Scores submitted: the sum of the best score on every level. Empty = off.
+const LEADERBOARD_ID := "CgkIt_aIjdgTEAIQBw"
 var _upload_delay := -1.0
-## From Play Console → Play Games Services → Leaderboards. Empty = off.
-## Scores submitted: the sum of the best score on every level.
-const LEGACY_LEADERBOARD_ID := "CgkIt_aIjdgTEAIQBw"
 ## Level number → achievement ID, unlocked on that level's first clear.
 ## Empty IDs are skipped. 100 is "Galaxy Conquered" (icon:
 ## store/play-games/ach_100.png).

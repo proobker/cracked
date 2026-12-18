@@ -32,8 +32,8 @@ sources use neutral score weighting and a carried-gun ammo drop. Unknown
 weapon_by_kind calls return null; delayed damage preserves its source.
 
 PlayGames waits for cloud loading before uploading and merges both conflicting
-snapshots. The legacy leaderboard is preserved; expansion submissions are
-disabled until a separate board is configured. Offline play remains supported.
+snapshots. Cleared levels submit the summed best scores to the "Total Score"
+leaderboard (LEADERBOARD_ID). Offline play remains supported.
 
 ## Maintenance and checks
 

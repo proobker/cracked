@@ -54,7 +54,7 @@ func _act(delta: float, to: Vector3) -> Vector3:
 		_surge_cd = _rng.randf_range(3.0, 6.0)
 	_melee_left -= delta
 	if to.length() < MELEE_RANGE and _melee_left <= 0.0 and not target.dead:
-		target.take_damage(MELEE_DAMAGE, display_name)
+		target.take_damage(MELEE_DAMAGE * damage_scale, display_name)
 		Audio.play_at(&"melee", global_position)
 		if _model:
 			_model.action(&"Attack")

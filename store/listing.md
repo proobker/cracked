@@ -39,7 +39,13 @@ No ads. No in-app purchases. Just you, your guns and a galaxy of robots.
 - Feature graphic: feature_graphic.png
 - Phone screenshots (1920x1080, in this order): screenshot_galaxy, screenshot_level_03, 10, 27, 45, 63, screenshot_crown, screenshot_armory, screenshot_conquered
 
-## What's new in 1.3.0 (500 max)
+## What's new in 1.4.0 (500 max)
+Tougher robots the deeper you go: every 20 levels they hit harder, move faster and glow in the level's colours. Veterans wear spinning rings.
+Bosses grow with the galaxy: bigger volleys, faster shots, and they rage when hurt.
+NEW: Total Score leaderboard on Google Play Games.
+NEW: grenade models and blasts, redesigned touch controls, one neon look across every menu.
+
+## What's new in 1.3.0 (not uploaded; included in 1.4.0)
 A cleaner, sharper Cracked.
 NEW: grenades you can see: real models, a flash and shockwave on every blast, and fire that burns on the floor.
 NEW: redesigned touch controls with icons, a glowing joystick and a grenade counter.

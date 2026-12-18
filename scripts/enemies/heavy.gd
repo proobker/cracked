@@ -47,7 +47,7 @@ func _build_body(parent: Node3D) -> void:
 func _act(delta: float, to: Vector3) -> Vector3:
 	_melee_left -= delta
 	if to.length() < melee_range and _melee_left <= 0.0 and not target.dead:
-		target.take_damage(melee_damage, display_name)
+		target.take_damage(melee_damage * damage_scale, display_name)
 		Audio.play_at(&"melee", global_position)
 		if _model:
 			_model.action(&"Attack")

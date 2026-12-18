@@ -7,7 +7,8 @@ Package: `com.cracked.pro`. Last Play Console update supplied by the owner:
 
 | Version | Code | Artifact | Uploaded (Console display) | Observed status |
 |---|---:|---|---|---|
-| 1.3.0 | 7 | App bundle | Prepared 17 Dec 2026 | Built release AAB + APK for production; not yet uploaded |
+| 1.4.0 | 8 | App bundle | 18 Dec 2026 | Production, all countries, full rollout (includes 1.3.0) |
+| 1.3.0 | 7 | App bundle | Never uploaded | Superseded by 1.4.0 |
 | 1.2.2 | 6 | App bundle | Built 1 Dec 2026 | Upload status not recorded |
 | 1.1.2 | 5 | App bundle | Prepared 29 Nov 2026 | Built release AAB; signed with upload key |
 | 1.1.1 | 4 | App bundle | Used in Play Console | Superseded |
@@ -19,6 +20,28 @@ production availability, source commits and per-version changes were not supplie
 “Active” alone does not establish public production availability. The excerpt
 also displayed “Enhanced” and “≤ 100”; their column meanings were not supplied,
 so these are not interpreted as rollout or install counts.
+
+## 1.4.0 (code 8) — Enemy tiers, harder bosses, leaderboard
+
+- Version name / version code: 1.4.0 / 8. Play Console's bundle list on
+  18 Dec 2026 showed codes 1–6 (1.2.2 latest); 1.3.0 / 7 was never uploaded,
+  so its changes ship here.
+- Track / rollout: Production, all countries, 100%.
+- Source: tag `v1.4.0` on branch `release/1.4.0`.
+- Changes:
+  - **Enemy tiers.** `Levels.enemy_tier(n)`: 0 on levels 1–19, +1 every 20,
+    4 from level 80 and in the finale; endless climbs one per 6 waves. Each
+    tier: +15% health, +8% damage, +3% speed.
+  - **Enemy restyle.** `shaders/enemy_neon.gdshader` replaces the flat tint
+    overlay: type colour fill, rim light in the level theme's trim, scan bands
+    from tier 1, counter-spinning trim rings from tier 2.
+  - **Bosses scale.** Per tier: +2 volley bolts in a wider fan, 0.3 s shorter
+    interval, faster bolts, more dodging. From tier 1 they enrage below half
+    health: 30% faster walk, 35% quicker volleys, brighter glow.
+  - **Leaderboard on.** Cleared levels submit the summed best scores to the
+    "Total Score" board (`CgkIt_aIjdgTEAIQBw`). The board must also be
+    published in Play Games services to accept scores.
+  - Everything listed under 1.3.0 below.
 
 ## 1.3.0 (code 7) — Unified look, grenade effects, new touch controls
 

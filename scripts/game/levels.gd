@@ -123,6 +123,12 @@ static func boss_scale(n: int) -> float:
 	return minf(0.5 + float(n) / 40.0, 2.5)
 
 
+## Enemy tier: 0 on levels 1–19, one more every 20 levels, 4 from level 80
+## and in the finale. Enemy and Boss turn it into stats and looks.
+static func enemy_tier(n: int) -> int:
+	return clampi(floori(n / 20.0), 0, 4)
+
+
 ## Enemy speed multiplier for the level's modifier.
 static func speed_scale(modifier: StringName) -> float:
 	return 1.2 if modifier == &"overdrive" else 1.0

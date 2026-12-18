@@ -26,6 +26,9 @@ var first_delay := Tuning.first_wave_delay
 var boss_scale := 1.0
 ## Enemy speed multiplier, from the level's modifier.
 var speed_scale := 1.0
+## Enemy tier (Levels.enemy_tier) and the theme trim they glow in.
+var tier := 0
+var theme_color := Color(0.1, 0.9, 1.0)
 ## The endless level: clearing the last wave writes the next one, so
 ## all_waves_cleared never fires and the run ends only in death.
 var endless := false
@@ -120,6 +123,7 @@ func _clear_wave() -> void:
 		waves.append(Levels.endless_wave(wave + 1))
 		# Its bosses grow with the run instead of starting at full strength.
 		boss_scale = clampf(0.8 + 0.06 * float(wave), 0.8, 3.0)
+		tier = clampi(floori(wave / 6.0), 0, 4)
 	if wave >= waves.size():
 		state = State.DONE
 		all_waves_cleared.emit()
@@ -139,6 +143,8 @@ func _spawn_one() -> bool:
 		(enemy as Boss).health_scale = boss_scale
 	enemy.target = player
 	enemy.speed_scale = speed_scale
+	enemy.tier = tier
+	enemy.theme_color = theme_color
 	enemy.position = candidates.pick_random()
 	enemy.died.connect(_on_enemy_died)
 	enemy_parent.add_child(enemy)
