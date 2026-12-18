@@ -7,7 +7,7 @@ Package: `com.cracked.pro`. Last Play Console update supplied by the owner:
 
 | Version | Code | Artifact | Uploaded (Console display) | Observed status |
 |---|---:|---|---|---|
-| 1.4.0 | 8 | App bundle | 18 Dec 2026 | Production, all countries, full rollout (includes 1.3.0) |
+| 1.4.0 | 8 | App bundle | 18 Dec 2026 | Production, 178 countries, full rollout; sent for review (includes 1.3.0) |
 | 1.3.0 | 7 | App bundle | Never uploaded | Superseded by 1.4.0 |
 | 1.2.2 | 6 | App bundle | Built 1 Dec 2026 | Upload status not recorded |
 | 1.1.2 | 5 | App bundle | Prepared 29 Nov 2026 | Built release AAB; signed with upload key |
@@ -26,7 +26,9 @@ so these are not interpreted as rollout or install counts.
 - Version name / version code: 1.4.0 / 8. Play Console's bundle list on
   18 Dec 2026 showed codes 1–6 (1.2.2 latest); 1.3.0 / 7 was never uploaded,
   so its changes ship here.
-- Track / rollout: Production, all countries, 100%.
+- Track / rollout: Production, 178 countries/regions, 100% (full rollout).
+  Uploaded and sent for review 18 Dec 2026; Play Console showed it "in review".
+  Two expected warnings: no deobfuscation file, no native debug symbols.
 - Source: tag `v1.4.0` on branch `release/1.4.0`.
 - Changes:
   - **Enemy tiers.** `Levels.enemy_tier(n)`: 0 on levels 1–19, +1 every 20,
